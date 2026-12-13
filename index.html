@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<title>法国航海探险家 · 交互式电子书</title>
+<style>
+  :root {
+    --bg: #F3EEE3;
+    --surface: #FFFDF8;
+    --surface-soft: #FAF6ED;
+    --navy: #162D4C;
+    --navy-soft: #25446C;
+    --gold: #B0894C;
+    --gold-light: #D7BA83;
+    --ink: #222933;
+    --muted: #5F6B7A;
+    --rule: #DDD4C4;
+    --shadow: 0 12px 34px rgba(22, 45, 76, 0.09);
+    --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Hiragino Mincho ProN", Georgia, serif;
+    --font-fr: Georgia, "Baskerville", "Times New Roman", serif;
+    --font-sans: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
+    --read-size: 16.5px;
+    --read-lh: 1.82;
+    --topbar-h: 56px;
+    --sidebar-w: 310px;
+  }
+
+  body[data-theme="sepia"] {
+    --bg: #E7DCC7;
+    --surface: #F3E9D4;
+    --surface-soft: #EDE1C8;
+    --ink: #2F2418;
+    --muted: #6E5B45;
+    --rule: #CFC0A4;
+    --navy: #2B3A4E;
+  }
+
+  body[data-theme="night"] {
+    --bg: #0C1726;
+    --surface: #122238;
+    --surface-soft: #172B45;
+    --navy: #DCE6F3;
+    --navy-soft: #AFC4DD;
+    --gold: #D3AE6E;
+    --gold-light: #E8CB95;
+    --ink: #E6ECF4;
+    --muted: #98ACC4;
+    --rule: #253A57;
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ================= TOP BAR ================= */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--topbar-h);
+    background: #132844;
+    color: #FAF7F1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    z-index: 50;
+    border-bottom: 1.5px solid #B0894C;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.18);
+    gap: 10px;
+  }
+
+  .topbar-left, .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #FAF7F1;
+    white-space: nowrap;
+  }
+  .brand-sub {
+    font-family: var(--font-fr);
+    font-style: italic;
+    font-size: 12px;
+    color: #D7BA83;
+    white-space: nowrap;
+  }
+
+  .icon-btn, .pill-btn {
+    background: rgba(255, 255, 255, 0.09);
+    color: #FAF7F1;
+    border: 1px solid rgba(215, 186, 131, 0.35);
+    border-radius: 7px;
+    height: 34px;
+    padding: 0 10px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .icon-btn:hover, .pill-btn:hover {
+    background: rgba(215, 186, 131, 0.22);
+    border-color: #D7BA83;
+  }
+  .pill-btn.active {
+    background: #B0894C;
+    color: #0E1D33;
+    border-color: #D7BA83;
+    font-weight: 600;
+  }
+
+  .seg-group {
+    display: inline-flex;
+    background: rgba(0, 0, 0, 0.24);
+    border-radius: 8px;
+    padding: 2px;
+    border: 1px solid rgba(215, 186, 131, 0.28);
+  }
+  .seg-group button {
+    background: transparent;
+    border: none;
+    color: rgba(250, 247, 241, 0.78);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .seg-group button.active {
+    background: #B0894C;
+    color: #0D1B30;
+    font-weight: 600;
+  }
+
+  .font-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(215, 186, 131, 0.28);
+    border-radius: 8px;
+    padding: 2px 6px;
+  }
+  .font-control button {
+    background: transparent;
+    border: none;
+    color: #FAF7F1;
+    font-size: 13px;
+    font-weight: 600;
+    width: 26px;
+    height: 28px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .font-control button:hover { background: rgba(255,255,255,0.14); }
+  .font-control .font-val {
+    font-size: 11.5px;
+    color: #D7BA83;
+    min-width: 30px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .font-slider {
+    width: 68px;
+    accent-color: #D7BA83;
+    cursor: pointer;
+  }
+
+  /* Reading progress hairline */
+  .progress-bar {
+    position: fixed;
+    top: var(--topbar-h);
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #B0894C, #E6C98C);
+    width: 0%;
+    z-index: 51;
+    transition: width 0.25s ease;
+  }
+
+  /* ================= SIDEBAR TOC ================= */
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    top: var(--topbar-h);
+    background: rgba(10, 18, 30, 0.48);
+    z-index: 44;
+  }
+  .sidebar-backdrop.open { display: block; }
+
+  .sidebar {
+    position: fixed;
+    top: var(--topbar-h);
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--rule);
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(0);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.sidebar-closed .sidebar { transform: translateX(-100%); }
+
+  .sidebar-search {
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface-soft);
+  }
+  .sidebar-search input {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    outline: none;
+  }
+  .sidebar-search input:focus {
+    border-color: var(--gold);
+  }
+
+  .toc-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 10px 28px;
+  }
+  .toc-chapter {
+    margin-bottom: 12px;
+  }
+  .toc-chapter-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--rule);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toc-chapter-title {
+    font-family: var(--font-serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0.06em;
+  }
+  .toc-chapter-count {
+    font-size: 11px;
+    color: var(--gold);
+  }
+  .toc-items {
+    padding: 4px 0 0;
+  }
+  .toc-chapter.collapsed .toc-items { display: none; }
+
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 7px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 12.8px;
+    line-height: 1.35;
+    transition: background 0.14s ease;
+  }
+  .toc-item:hover { background: var(--surface-soft); }
+  .toc-item.active {
+    background: rgba(176, 137, 76, 0.18);
+    color: var(--navy);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--gold);
+  }
+  .toc-num {
+    font-family: var(--font-fr);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    min-width: 24px;
+    flex-shrink: 0;
+  }
+  .toc-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ================= MAIN STAGE ================= */
+  .stage {
+    padding-top: calc(var(--topbar-h) + 22px);
+    padding-bottom: 84px;
+    padding-left: calc(var(--sidebar-w) + 24px);
+    padding-right: 24px;
+    min-height: 100vh;
+    transition: padding-left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.sidebar-closed .stage {
+    padding-left: 24px;
+  }
+
+  .book-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    transition: all 0.25s ease;
+  }
+
+  /* ===== MOBILE READING MODE (Manual or auto!) ===== */
+  body.mode-mobile .book-shell {
+    max-width: 440px;
+    background: var(--surface);
+    border-radius: 26px;
+    border: 1.5px solid var(--rule);
+    box-shadow: 0 18px 50px rgba(16, 32, 54, 0.16);
+    padding: 18px 16px 26px;
+  }
+  body.mode-mobile .stage {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  body.mode-mobile .sidebar-backdrop.open { display: block; }
+  body.mode-mobile .spread-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 0;
+    box-shadow: none;
+    border: none;
+    background: transparent;
+  }
+  body.mode-mobile .plate-col {
+    order: -1;
+    position: static;
+  }
+  body.mode-mobile .article-card {
+    padding: 6px 2px;
+    box-shadow: none;
+    border: none;
+    background: transparent;
+  }
+  body.mode-mobile .cover-hero {
+    padding: 24px 18px;
+    border-radius: 16px;
+  }
+  body.mode-mobile .cover-hero h1 { font-size: 26px; }
+  body.mode-mobile .cover-img-wrap { width: 100%; }
+
+  /* ================= DESKTOP CARDS ================= */
+  .spread-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 34px 36px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 36px;
+    align-items: start;
+  }
+
+  .article-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 42px 54px;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .map-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 28px 32px;
+  }
+
+  .cover-hero {
+    background: linear-gradient(160deg, #162D4C 0%, #0D1C32 100%);
+    color: #FAF7F1;
+    border: 2px solid #B0894C;
+    border-radius: 16px;
+    padding: 44px 36px;
+    text-align: center;
+    box-shadow: 0 20px 54px rgba(10, 22, 40, 0.28);
+  }
+  .cover-kicker {
+    font-size: 12px;
+    letter-spacing: 0.34em;
+    color: #D7BA83;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .cover-hero h1 {
+    font-family: var(--font-serif);
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    margin-bottom: 10px;
+  }
+  .cover-hero .cover-fr {
+    font-family: var(--font-fr);
+    font-style: italic;
+    font-size: 18px;
+    color: #D7BA83;
+    margin-bottom: 22px;
+  }
+  .cover-img-wrap {
+    width: min(460px, 88%);
+    margin: 0 auto 24px;
+    background: #FAF7F1;
+    padding: 10px;
+    border: 1.5px solid #B0894C;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    cursor: zoom-in;
+    transition: transform 0.2s ease;
+  }
+  .cover-img-wrap:hover { transform: scale(1.015); }
+  .cover-img-wrap img { display: block; width: 100%; height: auto; }
+  .cover-meta p {
+    font-size: var(--read-size);
+    line-height: 1.75;
+    color: rgba(250, 247, 241, 0.88);
+    max-width: 580px;
+    margin: 6px auto;
+  }
+  .cover-cta {
+    margin-top: 22px;
+    background: #B0894C;
+    color: #0E1D33;
+    border: none;
+    border-radius: 999px;
+    padding: 11px 28px;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.18s ease;
+  }
+  .cover-cta:hover { background: #D7BA83; transform: translateY(-1px); }
+
+  /* ================= TYPOGRAPHY INSIDE READER ================= */
+  .entry-head {
+    border-bottom: 1.5px solid var(--navy);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+  .meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 9px;
+  }
+  .badge {
+    background: #162D4C;
+    color: #E6C98C;
+    font-family: var(--font-fr);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+  body[data-theme="night"] .badge {
+    background: #B0894C;
+    color: #0C1726;
+  }
+  .century-tag {
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .entry-title {
+    font-family: var(--font-serif);
+    font-size: calc(var(--read-size) * 1.48);
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.3;
+    letter-spacing: 0.03em;
+  }
+  .entry-sub {
+    font-family: var(--font-fr);
+    font-style: italic;
+    font-size: calc(var(--read-size) * 0.92);
+    color: var(--muted);
+    margin-top: 5px;
+  }
+
+  .prose {
+    font-family: var(--font-serif);
+    font-size: var(--read-size);
+    line-height: var(--read-lh);
+    color: var(--ink);
+    text-align: justify;
+  }
+  .prose h3 {
+    font-family: var(--font-serif);
+    font-size: calc(var(--read-size) * 1.06);
+    font-weight: 700;
+    color: var(--navy);
+    margin: 1.3em 0 0.55em;
+    padding-left: 11px;
+    border-left: 3px solid var(--gold);
+    line-height: 1.38;
+  }
+  .prose p {
+    text-indent: 2em;
+    margin-bottom: 0.85em;
+    word-break: break-word;
+  }
+  .prose p.no-indent { text-indent: 0; }
+  .fr-paren {
+    font-family: var(--font-fr);
+    font-size: 0.93em;
+    color: var(--muted);
+  }
+  .cap-label {
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  /* ================= PLATE COLUMN ================= */
+  .plate-col {
+    position: sticky;
+    top: calc(var(--topbar-h) + 22px);
+  }
+  .plate-frame {
+    background: var(--surface-soft);
+    border: 1.2px solid var(--gold);
+    padding: 9px;
+    border-radius: 6px;
+    box-shadow: 0 6px 20px rgba(22, 45, 76, 0.09);
+    cursor: zoom-in;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .plate-frame:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(22, 45, 76, 0.16);
+  }
+  .plate-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--rule);
+    background: #fff;
+  }
+  .zoom-hint {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    background: rgba(15, 32, 56, 0.82);
+    color: #FAF7F1;
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(215, 186, 131, 0.5);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .plate-caption {
+    margin-top: 14px;
+    background: var(--surface-soft);
+    border-left: 3px solid var(--gold);
+    padding: 13px 16px;
+    border-radius: 0 6px 6px 0;
+    font-family: var(--font-serif);
+    font-size: calc(var(--read-size) * 0.9);
+    line-height: 1.68;
+    color: var(--ink);
+  }
+  .plate-caption h3 {
+    font-family: var(--font-sans);
+    font-size: calc(var(--read-size) * 0.84);
+    font-weight: 700;
+    color: var(--navy);
+    margin: 0.7em 0 0.3em;
+    letter-spacing: 0.04em;
+  }
+  .plate-caption h3:first-child { margin-top: 0; }
+  .plate-caption p { margin-bottom: 0.5em; text-indent: 0; }
+  .plate-caption p:last-child { margin-bottom: 0; }
+
+  /* ================= BOTTOM NAV BAR ================= */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: var(--sidebar-w);
+    right: 0;
+    height: 58px;
+    background: var(--surface);
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 40;
+    transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.sidebar-closed .bottom-nav,
+  body.mode-mobile .bottom-nav {
+    left: 0;
+  }
+  .nav-btn {
+    background: var(--surface-soft);
+    color: var(--navy);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .nav-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: rgba(176, 137, 76, 0.14);
+  }
+  .nav-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+  .nav-status {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0 10px;
+  }
+
+  /* ================= FULLSCREEN LIGHTBOX ================= */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 13, 22, 0.96);
+    z-index: 200;
+    flex-direction: column;
+    user-select: none;
+  }
+  .lightbox.open { display: flex; }
+
+  .lb-bar {
+    height: 54px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #FAF7F1;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(12, 23, 38, 0.9);
+    gap: 10px;
+  }
+  .lb-title {
+    font-family: var(--font-serif);
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lb-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .lb-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #FAF7F1;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 6px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .lb-btn:hover { background: rgba(215, 186, 131, 0.3); border-color: #D7BA83; }
+
+  .lb-viewport {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: none;
+  }
+  .lb-viewport.dragging { cursor: grabbing; }
+  .lb-viewport img {
+    max-width: 94vw;
+    max-height: calc(100vh - 96px);
+    object-fit: contain;
+    background: #fff;
+    box-shadow: 0 16px 60px rgba(0, 0, 0, 0.65);
+    transform-origin: center center;
+    transition: transform 0.12s ease-out;
+    will-change: transform;
+  }
+  .lb-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 60px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #FAF7F1;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: 26px;
+    cursor: pointer;
+    z-index: 5;
+  }
+  .lb-arrow:hover { background: rgba(176, 137, 76, 0.55); }
+  .lb-prev { left: 16px; }
+  .lb-next { right: 16px; }
+
+  .lb-foot {
+    padding: 8px 16px;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(250, 247, 241, 0.68);
+    background: rgba(12, 23, 38, 0.85);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 980px) {
+    .brand-sub { display: none; }
+    .font-slider { display: none; }
+  }
+  @media (max-width: 767px) {
+    .brand-title { font-size: 14px; }
+    .topbar { padding: 0 8px; gap: 6px; }
+    .pill-btn .lbl { display: none; }
+    .seg-group button { padding: 4px 7px; font-size: 11px; }
+    .spread-card { grid-template-columns: 1fr; padding: 18px 16px; gap: 20px; }
+    .plate-col { position: static; order: -1; }
+    .article-card { padding: 22px 18px; }
+    .bottom-nav { padding: 0 10px; }
+    .nav-btn { padding: 7px 10px; font-size: 12px; }
+    .lb-arrow { width: 36px; height: 48px; font-size: 22px; }
+  }
+</style>
+</head>
+<body data-theme="ivory">
+
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="icon-btn" id="btnSidebar" title="打开/收起目录">☰ <span class="lbl">目录</span></button>
+    <div style="display:flex; flex-direction:column; line-height:1.15;">
+      <span class="brand-title">法国航海探险家</span>
+      <span class="brand-sub">Marins français explorateurs</span>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <!-- Font size adjuster -->
+    <div class="font-control" title="手动调节字体大小">
+      <button id="btnFontDec" aria-label="缩小字体">A-</button>
+      <input type="range" class="font-slider" id="fontSlider" min="13" max="26" step="0.5" value="16.5">
+      <span class="font-val" id="fontVal">16.5</span>
+      <button id="btnFontInc" aria-label="放大字体">A+</button>
+    </div>
+
+    <!-- View mode switcher -->
+    <div class="seg-group" role="group" aria-label="观看模式">
+      <button id="btnDesktop" data-mode="desktop">🖥 电脑</button>
+      <button id="btnMobile" data-mode="mobile">📱 手机</button>
+    </div>
+
+    <!-- Theme button -->
+    <button class="pill-btn" id="btnTheme" title="切换纸张背景">☀ <span class="lbl">象牙</span></button>
+  </div>
+</header>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-search">
+    <input type="search" id="tocSearch" placeholder="搜索探险家、船名或章节…">
+  </div>
+  <nav class="toc-scroll" id="tocScroll"></nav>
+</aside>
+
+<main class="stage" id="stage">
+  <div class="book-shell" id="bookShell"></div>
+</main>
+
+<footer class="bottom-nav">
+  <button class="nav-btn" id="btnPrev">← 上一篇</button>
+  <div class="nav-status" id="navStatus"></div>
+  <button class="nav-btn" id="btnNext">下一篇 →</button>
+</footer>
+
+<!-- Fullscreen Lightbox -->
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <div class="lb-bar">
+    <div class="lb-title" id="lbTitle"></div>
+    <div class="lb-tools">
+      <button class="lb-btn" id="lbZoomOut" title="缩小">−</button>
+      <button class="lb-btn" id="lbZoomReset" title="重置缩放">100%</button>
+      <button class="lb-btn" id="lbZoomIn" title="放大">+</button>
+      <button class="lb-btn" id="lbClose" title="关闭 (Esc)">✕ 关闭</button>
+    </div>
+  </div>
+  <div class="lb-viewport" id="lbViewport">
+    <button class="lb-arrow lb-prev" id="lbPrev" title="上一幅 (←)">‹</button>
+    <img id="lbImg" src="" alt="">
+    <button class="lb-arrow lb-next" id="lbNext" title="下一幅 (→)">›</button>
+  </div>
+  <div class="lb-foot" id="lbFoot">滚轮或双指缩放 · 拖动查看细节 · 左右键切换画幅 · Esc 关闭</div>
+</div>
+
+<script>
+const SECTIONS = [{"id": "cover", "chapterId": "front", "chapterLabel": "卷首", "chapterDesc": "封面、序言与历史海图", "type": "cover", "badge": "COVER", "title": "法国航海探险家", "subtitle": "Marins français explorateurs", "image": "page_001_img_01.jpg", "imageTitle": "《Marins français explorateurs》原版封面画幅", "blocks": [["p", "插画：安德烈·朗贝尔（André Lambert）"], ["p", "撰文：米歇尔·佩尔绍克（Michel Perchoc）"], ["p", "Éditions du Gerfaut · 2007 法文原版 · 中文译本精装交互版"], ["p", "跨越五个世纪的四十四幅历史画卷，记录法国航海探险家在大洋、极地、大河、深海与长空的非凡历程。"]], "plateBlocks": []}, {"id": "title-page", "chapterId": "front", "chapterLabel": "卷首", "chapterDesc": "封面、序言与历史海图", "type": "spread", "badge": "扉页", "title": "法国航海探险家 · 扉页与书名页", "subtitle": "Éditions du Gerfaut · 2007", "image": "page_003_img_01.jpg", "imageTitle": "原版扉页插画", "extraImage": "page_004_img_01.jpg", "extraImageTitle": "原版书名页插画", "blocks": [["h", "原著信息"], ["p", "书名：《法国航海探险家》（Marins français explorateurs）"], ["p", "插画：安德烈·朗贝尔（André Lambert）"], ["p", "撰文：米歇尔·佩尔绍克（Michel Perchoc）"], ["p", "原版出版：热尔福出版社（Éditions du Gerfaut），2007 年。"]], "plateBlocks": [["p", "原版扉页插画与书名页插画，点击任意图片即可全屏放大浏览细节。"]]}, {"id": "translators-note", "chapterId": "front", "chapterLabel": "卷首", "chapterDesc": "封面、序言与历史海图", "type": "article", "badge": "译本说明", "title": "译本说明", "subtitle": "Translator’s Note", "image": "", "blocks": [["p", "本书依据法文原版《Marins français explorateurs》（Editions du Gerfaut，2007）逐页译出，章节顺序与原书一致。"], ["p", "原书文字页与插画页交替编排。译本中，凡原页以插画为主者，插画居中排布，图注译文置于图下；文字页则径录译文。"], ["p", "人名、地名、船只名称首次出现时，以括号标注法文原名，如：拉佩鲁兹（La Pérouse）。原书插画作者为安德烈·朗贝尔（André Lambert），文字作者为米歇尔·佩尔绍（Michel Perchoc）。"], ["h", "交互版阅读提示"], ["p", "本电子书依据精装重排 PDF 版本构建，支持按章节浏览、手动调节字号、切换电脑双页对开模式与手机单列阅读模式，以及点击任意插画全屏缩放观看。"], ["p", "键盘快捷键：← / → 切换上一篇与下一篇；打开全屏看图后，使用 ← / → 切换画幅，+ / − 缩放，Esc 关闭。"]], "plateBlocks": []}, {"id": "acknowledgements", "chapterId": "front", "chapterLabel": "卷首", "chapterDesc": "封面、序言与历史海图", "type": "article", "badge": "致谢", "title": "致谢与作者简介", "subtitle": "Remerciements & Auteurs", "image": "", "blocks": [["h", "作者们特别感谢"], ["p", "米歇尔·博讷：热情高效、始终如一的支持。"], ["p", "贝特朗·布雷勒·德·拉龙西埃：波马雷王后的研究史家。"], ["p", "罗贝尔·弗耶鲁瓦：海军航空领域的帮助。"], ["p", "帕特里克·戈：始终如一的支持。"], ["p", "洛朗·勒托：对南方大陆的渊博知识。"], ["p", "阿兰·诺埃尔：才华横溢的绘图师。"], ["p", "米歇尔·普萨尔：塞加兰的仰慕者。"], ["p", "吉勒·图朗：资深网民。"], ["p", "让·瓦坦-奥古瓦尔：提供黄色巡航资料。"], ["p", "资料方面，特别参照蒂耶纳·塔耶米特的著作《法国人发现世界》。"], ["h", "安德烈·朗贝尔（插画作者）"], ["p", "海军学校1952届校友，职业生涯先在海军、后入工业界从事水下武器。受报刊鼓励，1991至1995年多次出海。著有《海军影像》《法兰西航程》《海军学校》《海军与海员》《奋勇向前》《海军史篇章》，后四部与佩尔绍克合作撰文。"], ["h", "米歇尔·佩尔绍克（文字作者）"], ["p", "1978年入海军学校，2000年晋升舰长。先后指挥法兰西堡（Fort-de-France）“弗朗西斯·加尔尼”号、土伦（Toulon）“飓风”号运输舰，后在洛里昂（Lorient）指挥萨瓦里2项目三艘隐形护卫舰。2004年退役，进入大型海军工程公司。1957年生，已婚，七子之父。另著有《拉斐特号隐形护卫舰》《海军战略》等。"]], "plateBlocks": []}, {"id": "frontispiece", "chapterId": "front", "chapterLabel": "卷首", "chapterDesc": "封面、序言与历史海图", "type": "spread", "badge": "卷首画幅", "title": "远东江河勘察（19世纪末）", "subtitle": "Frontispice", "image": "page_006_img_01.jpg", "imageTitle": "远东江河勘察（19世纪末）", "blocks": [["p", "这幅19世纪末在远东某条江河口的勘察场景，虽属艺术上的趣味虚构，却相当完整地概括了法国航海探险家所率考察队从事的各项活动：互通情报、地图与水文测绘、地磁测量，以及植物学、昆虫学、民族志研究，并以武装力量保障全局。"], ["p", "概括而言，按理想进程：水手们先行发现，贸易与殖民随之而来。"], ["h", "画面说明"], ["p", "法国水兵登陆勘察，旁泊东亚式大帆船，远处为中式城楼；随行人员有的采集植物标本，有的绘图测量，有的与当地人士交涉。"]], "plateBlocks": [["p", "点击画幅可全屏放大观赏水彩细节。"]]}, {"id": "preface", "chapterId": "front", "chapterLabel": "卷首", "chapterDesc": "封面、序言与历史海图", "type": "article", "badge": "序言", "title": "序言 · 法国航海探险家", "subtitle": "Préface", "image": "", "blocks": [["p", "面对这些出发探险、历时两三年、常常一去不返的人，我们只能心怀钦佩。"], ["p", "探险家是行动派，功绩为证！他们同时也是画家、学者、科学家、诗人、植物学家、医生和天文学家，求知欲永不满足，好奇心堪称典范。"], ["p", "他们探寻世界的边界；往往在意外发现中，也认识了人、人性、人的灵魂及其处境。"], ["p", "他们的动机可能是什么？"], ["p", "动机多种多样：渴望行动、打破单调；出于好奇；追求荣誉，探访未知土地的人民、风俗、动植物与水文；或为利益，运载丰厚货物；亦有传教精神，传播基督教。"], ["p", "本书旨在发掘这些常被湮没的英雄的功绩，他们往往以生命为代价换取认知世界的渴望。"], ["p", "布干维尔（Bougainville）与尼古拉·博丹（Nicolas Baudin）已在2004年前作《海军史篇章》中介绍。"], ["p", "当然可以质疑这些教化使命的正当性，但应回到当时视角：那年代法国需面对葡萄牙（Portugal）、西班牙（Espagne）尤其是英国（Angleterre）的野心，树立自身地位。"]], "plateBlocks": []}, {"id": "world-map-1", "chapterId": "front", "chapterLabel": "卷首", "chapterDesc": "封面、序言与历史海图", "type": "map", "badge": "海图 上", "title": "世界地图 · 探险家航线总览（16—18世纪）", "subtitle": "Carte historique I", "image": "page_008_img_01.jpg", "imageTitle": "世界地图 · 探险家航线总览（16—18世纪）", "blocks": [["p", "收录 16—18 世纪二十位航海探险家航线：从比诺·德·贡维尔、卡蒂埃、尚普兰，到拉佩鲁兹与登特雷卡斯托。点击海图可进入全屏缩放查看标注细节。"]], "plateBlocks": []}, {"id": "world-map-2", "chapterId": "front", "chapterLabel": "卷首", "chapterDesc": "封面、序言与历史海图", "type": "map", "badge": "海图 下", "title": "世界地图 · 探险家航线总览（19—20世纪）", "subtitle": "Carte historique II", "image": "page_010_img_01.jpg", "imageTitle": "世界地图 · 探险家航线总览（19—20世纪）", "blocks": [["p", "收录 19—20 世纪及以后二十四位航海与极地探险家航线：从弗雷西内、迪蒙·迪尔维尔、沙尔科、布拉柴到极限航海家。点击海图可进入全屏缩放查看标注细节。"]], "plateBlocks": []}, {"id": "exp-01", "chapterId": "c16", "chapterLabel": "16世纪", "chapterDesc": "大航海开端与新大陆初探", "type": "spread", "num": 1, "badge": "01 / 44", "title": "比诺·勒·波米耶·德·贡维尔", "fullTitle": "比诺·勒·波米耶·德·贡维尔（Binot Paulmier de Gonneville）", "subtitle": "Binot Paulmier de Gonneville", "plateTitle": "保罗米耶·德·贡维尔（Paulmier de Gonneville，1503–1505）", "image": "page_013_img_01.jpg", "imageTitle": "图版 01 · 保罗米耶·德·贡维尔（Paulmier de Gonneville，1503–1505）", "blocks": [["h", "瓜分财富"], ["p", "1494年教皇亚历山大六世签署一项对15至17世纪航海发现至关重要的条约。《托尔德西里亚斯条约》在大西洋（Atlantique）划定一条南北向子午线，自此划分西班牙与葡萄牙的势力：线以东归葡萄牙（巴西（Brésil）、非洲），以西归西班牙（中南美洲）。法国、英国（Angleterre）、荷兰（Hollande）被排除在外。"], ["h", "追随达·伽马的足迹"], ["p", "1498年达·伽马绕过好望角抵达印度（Indes）卡利卡特，开设首批商站。贡维尔取道好望角进入印度洋（Indien），不知不觉把巴西记入航海图，成为16世纪初南美洲最早的法国船长之一。1503年6月他受翁弗勒尔船主委派率队赴香料贸易，领航员途中病故，船队在大西洋漂泊，1504年1月5日停泊于植被繁茂之地，“鹦鹉众多”，还有未知奇物。当地红木可制珍贵红色染料。"], ["h", "意料之外的后果"], ["p", "这位翁弗勒尔绅士精于航海，是最早闯荡大洋的法国海员之一，当时导航与定位技术尚不可靠。他在南部旧金山岛受到印第安人友好接待。"], ["p", "商人在当地停留八个月，后经塞古罗港食人族中间的惊险航程返法。"], ["p", "磨难不止：在英吉利海峡（Manche）遭海盗袭击、船只搁浅。60人中27人逃回翁弗勒尔，货物与航海日志遗失。这部记述并不如后来渲染的可信，由此催生“贡维尔之地”的南方大陆神话；1772年路易十六派凯尔盖朗（Kerguelen）重新探察。"], ["p", "16世纪地理学家真认为南方大陆占据南半球大部，以平衡北方陆地。当时诺曼、布列塔尼人已在巴西与诺曼底间往来贸易，寻觅木材、黄金、油脂与猴子，交换布匹、镜子、陶器。"], ["p", "1550年亨利二世造访鲁昂（Rouen），受诺曼水手与五十名图皮南巴拉印第安人欢迎。"], ["h", "埃索梅里克，阿罗萨国王之子"], ["p", "贡维尔把年轻的印第安人埃索梅里克带到翁弗勒尔，他是阿罗萨国王之子。他留在诺曼底，娶贡维尔亲戚为妻。其曾孙库尔通的波米耶神父1663年刊行航海记，真实性今遭部分质疑。"], ["p", "2005年诺曼底举办法布联欢庆，纪念此事500周年。"]], "plateBlocks": [["h", "翁弗勒尔贵族，史载“以精通航海事务著称”"], ["p", "。他指挥“希望号”（1503–1505年）。"], ["p", "1504年1月5日至7月6日，船队停靠瓜拉尼人之地。当地有“众多鹦鹉”，以及“基督教世界未曾见闻的奇物”。、红檀“巴西木”"], ["h", "路线标注"], ["p", "巴伊亚、图皮人（食人部落）、圣弗朗西斯科河、瓜拉尼人；领航员途中身亡；船队在风暴中漂流，途经赤道、南纬30°，遥望传说中的南方大陆。"], ["h", "后世传说"], ["p", "“鹦鹉之地”即“贡维尔之地”，后世探险家寻觅至此，只见到荒凉岛屿与冰山。，由此衍生出富庶“南方大陆”的传说。因缺乏精确定位"]]}, {"id": "exp-02", "chapterId": "c16", "chapterLabel": "16世纪", "chapterDesc": "大航海开端与新大陆初探", "type": "spread", "num": 2, "badge": "02 / 44", "title": "维拉扎诺（Verrazano）兄弟", "fullTitle": "维拉扎诺（Verrazano）兄弟", "subtitle": "", "plateTitle": "让·德·维拉扎诺（Jean de Verrazano，1480–1528）", "image": "page_015_img_01.jpg", "imageTitle": "图版 02 · 让·德·维拉扎诺（Jean de Verrazano，1480–1528）", "blocks": [["h", "两位入籍法国的威尼斯人"], ["p", "让与热罗姆·维拉扎诺兄弟，航海家兼商人，生于佛罗伦萨，后定居里昂（Lyon）。1524年1月，他们率五十名船员从鲁昂（Rouen）启航，奉国王之命执行探险，兄长让任指挥。两年前弗朗索瓦一世对麦哲伦（Magellan）环球航行的成功印象深刻。法国国王决定支持探险，寻找通往亚洲的“北大西洋（Atlantique）航线”，可达中国（Chine）。这是法国君主首次对航海探险表现兴趣。选择北大西洋并非偶然：诺曼、巴斯克、布列塔尼水手早已常去纽芬兰（Terre-Neuve）捕捞鳕鱼鲸鱼，且这片海域未被探察，不致引起西班牙（Espagne）嫉妒。"], ["h", "动荡的航程开端"], ["p", "北大西洋二月风高浪急，“王妃号”离开马德拉（Madère）后遭遇可怕风暴，向西驶入大洋。1524年3月船队抵达南卡罗来纳海岸，沿未探察的悬崖海滩航行，避开西班牙殖民地佛罗里达（Floride），转向北方。"], ["h", "最初的友好接触"], ["p", "探险家抵达未探海岸时激动不已。他们谨慎停泊，放下小艇划向岸边，一群肤色深暗的印第安人起初躲避，后谨慎返回送上补给。维拉扎诺写道：“陛下，他们相貌酷似中国人。”"], ["p", "“王妃号”继续北上停靠，与印第安人数个月的交往已有详尽记载，是关于该族群现存最古老的记述。"], ["h", "首次抵达纽约湾"], ["p", "法国小船首先发现纽约湾，命名“昂古莱姆”以纪念君主；并认出一条约二十公里长的长方形岛屿，即今罗得岛。哈德逊河两岸印第安人聚集欢迎，部分人乘树干凿成的独木舟而来，可载十五人。"], ["h", "返回法国"], ["p", "“王妃号”沿美洲海岸航行近三千公里，1524年7月抵达迪耶普（Dieppe）。探险带来新知：存在一个古人未知的“新大陆”，分隔西洋与东洋。维拉扎诺推测这片大陆与亚非一样大，并注意到哈佛港与纽波特港位置的价值。"]], "plateBlocks": [["p", "1524年4月15日，维拉扎诺发现曼哈顿。"], ["p", "他是入籍法国人，奉弗朗索瓦一世之命寻找通往契丹（中国（Chine））的航线。他认出纽约一地，命名为“昂古莱姆之地”，以纪念国王。"], ["p", "1524年5月，他发现纳拉甘西特湾，命名罗得岛，此名沿用至今。"], ["p", "“我们依依不舍地离开这片土地，因其富庶与美丽。”"], ["h", "图中标注"], ["p", "罗得岛、曼哈顿、王妃号；右上为维拉扎诺大桥。"]]}, {"id": "exp-03", "chapterId": "c16", "chapterLabel": "16世纪", "chapterDesc": "大航海开端与新大陆初探", "type": "spread", "num": 3, "badge": "03 / 44", "title": "让·帕尔芒捷（Jean Parmentier）与拉乌尔·帕尔芒捷（Raoul Parmentier）", "fullTitle": "让·帕尔芒捷（Jean Parmentier）与拉乌尔·帕尔芒捷（Raoul Parmentier）", "subtitle": "", "plateTitle": "让·帕尔芒捷（Jean Parmentier）与拉乌尔·帕尔芒捷（Raoul Parmentier，1529）", "image": "page_017_img_01.jpg", "imageTitle": "图版 03 · 让·帕尔芒捷（Jean Parmentier）与拉乌尔·帕尔芒捷（Raoul Parmentier，1529）", "blocks": [["h", "让·安戈，迪耶普（Dieppe）船主，探险发起人"], ["p", "让·安戈1480年生于迪耶普，1551年卒于同城，在16世纪初法国航海发现中作用重大。他是船主、人文主义者，巨富，既经营常规贸易，又在纳瓦拉的玛格丽特与国王之妹支持下，对西班牙行商战、对葡萄牙行海盗。"], ["p", "1522年他因船长斩获获巨额财富：让·弗勒里夺得科尔特斯从墨西哥（Mexique）运往查理五世的黄金。凭此资源安戈发起多次探险：维拉扎诺（Verrazano）兄弟考察北美海岸，奥贝尔发现纽芬兰（Terre-Neuve），帕尔芒捷兄弟抵达摩鹿加（Moluques）群岛（今印尼）。"], ["h", "奔赴东方宝藏"], ["p", "1529年4月启程的迪耶普水手为开辟印度（Indes）航线，勇气可嘉。让·帕尔芒捷指挥“思想号（La Pensée）”，其弟拉乌尔指挥“圣礼号”。兄弟俩以天文、地理、航海知识渊博著称。目标是寻找胡椒、肉桂、丁香等香料。导航图粗略，幸有葡萄牙领航员陪同。"], ["p", "5月11日船队穿越赤道，6月23日历经风暴抵达印度洋（Indien），在马达加斯加（Madagascar）补给淡水水果，很快染上坏血病与热病。七个多月后终于抵达苏门答腊，马来人指引一处避风锚地。"], ["p", "蒂库，他们受到商人首领相当人道的接待。但贸易谈判艰难，只装得30桶胡椒。风暴中让于12月3日、拉乌尔于12月8日相继去世，仅半数船员在热病中幸存。1530年1月22日，幸存者无奈踏上归途。"], ["h", "发现圣海伦娜岛"], ["p", "海洋作家巴拉奥记述：1529年迪耶普人赴苏门答腊，圣海伦娜岛使水手免于归途煎熬。绕过好望角后多日风暴，两船失散。"], ["p", "“思想号”顺风东南航行25天，瞭望员高呼“陆地！”，给饥饿水手带来希望与一餐饭。该岛此前海图无载。"], ["p", "令人惊讶：岛上住着印第安人，想必被葡萄牙人遗弃于此；他们1502年5月21日发现这片陆地，一直小心把守。"], ["p", "“思想号”补足淡水肉果，带走六名幸存印第安人返抵迪耶普。“圣礼号”恰在同行航线上与之相遇。"], ["p", "此行商业收益微薄，但游记记录的航海资料颇具价值。帕尔芒捷兄弟作为医生、诗人、人文主义者，既关注居民风俗也看重利润，预示了下个世纪探险家的特质。"]], "plateBlocks": [["p", "1529年5月11日清晨，我方约五十人在穿越赤道、尚未靠岸前受封骑士。他们由此创立穿越赤道线的“海上骑士”仪式。船队经佛得角群岛，驶入香料之路。"], ["p", "1529年6月23日，Indien）。途中死亡接踵而至。"], ["p", "“神圣号”与“思想号（La Pensée）”绕过风暴角，横渡印度洋（当地港口长官给予他们“还算人道”的接待；船队装上三十桶胡椒。1529年10月29日抵蒂库；在苏门答腊停留至1530年1月。"], ["h", "结局"], ["p", "因热病，让于12月3日、拉乌尔于1529年12月8日先后去世。"]]}, {"id": "exp-04", "chapterId": "c16", "chapterLabel": "16世纪", "chapterDesc": "大航海开端与新大陆初探", "type": "spread", "num": 4, "badge": "04 / 44", "title": "雅克·卡蒂埃（Jacques Cartier）进击新大陆", "fullTitle": "雅克·卡蒂埃（Jacques Cartier）进击新大陆", "subtitle": "", "plateTitle": "雅克·卡蒂埃（Jacques Cartier，1491–1557）", "image": "page_019_img_01.jpg", "imageTitle": "图版 04 · 雅克·卡蒂埃（Jacques Cartier，1491–1557）", "blocks": [["h", "国王选中"], ["p", "雅克·卡蒂埃，圣马洛（Saint-Malo）渔民，1491年生，十二岁便航海，熟知巴西（Brésil）与纽芬兰（Terre-Neuve）海域。圣马洛主教向弗朗索瓦一世举荐了他。1532年布列塔尼刚并入法国，年逾三十的卡蒂埃迎战大西洋（Atlantique）风浪。国王拨付重金，43岁的卡蒂埃率“特里同号”“戈德兰号”两艘船，各约六十名船员启航。"], ["p", "1534年5月抵达纽芬兰角。仍待冰雪消融，6月决定取道北向中国（Chine），绕行纽芬兰，沿圣劳伦斯（Saint-Laurent）河北岸航行。与印第安人接触友好，但未找到通道与矿藏。首航成果有限，水手们仍以国王名义占领这片土地。加拿大（Canada）被发现！"], ["h", "再探通往印度（Indes）的通道"], ["p", "次年卡蒂埃获准再寻通往亚洲之路，加入“大貂号”“小貂号”“翡翠号”。1535年9月抵达斯塔达科纳（今魁北克（Québec）），被困冰雪五个月，冰厚逾三米，地面积雪四尺。水手粮食告罄、染上坏血病，一名印第安人揭示香柏叶煎剂可治病。盛夏，游牧部族与卡里布人帮助队伍重建盐肉储备。"], ["h", "可观的成果"], ["p", "归来后卡蒂埃劝国王资助第三次探险，描述萨格奈王国富藏黄金宝石。指挥权交罗贝瓦尔，卡蒂埃任副手，任务推动殖民与传教。舰队五船载数百殖民者，部分为获释囚犯。"], ["p", "卡蒂埃在圣劳伦斯河与红帽河汇流处选新址夏尔堡-鲁瓦亚尔。殖民者与易洛魁人贸易，把黄铁矿、不值钱的石英误认作钻石，这桩倒霉事成为“像加拿大钻石一样假”一语的由来。"], ["p", "归根结底，卡蒂埃跻身16世纪伟人之列：率先勘测圣劳伦斯湾海岸，描述北美东北印第安人生活。最大功绩是1535年发现圣劳伦斯河，这条河成为深入美洲的要道，尚普兰（Champlain）等探险家由此奔向哈德逊湾、大湖乃至密西西比河。"]], "plateBlocks": [["p", "第二次远征新法兰西：1535年5月19日启程，1536年6至7月返回。奉弗朗索瓦一世之命：远航新大陆，以寻觅大量黄金及其他财富之物。”"], ["p", "“船队途经阿卡迪亚（Acadie）、加斯佩、纽芬兰（Terre-Neuve）、米克隆、圣皮埃尔一带；在圣克鲁瓦湾越冬。"], ["p", "卡蒂埃在岸边立柱，上书“法兰西国王万岁”，与阿尔冈昆人、米克马克人、易洛魁人交易交好；沿河散布的村落（kanata）一路延伸至圣劳伦斯河。"]]}, {"id": "exp-05", "chapterId": "c16", "chapterLabel": "16世纪", "chapterDesc": "大航海开端与新大陆初探", "type": "spread", "num": 5, "badge": "05 / 44", "title": "尼古拉·德·维勒加尼翁（Nicolas de Villegagnon）海军上将", "fullTitle": "尼古拉·德·维勒加尼翁（Nicolas de Villegagnon）海军上将", "subtitle": "", "plateTitle": "尼古拉·德·维勒加尼翁（Nicolas de Villegagnon，1510至1571）", "image": "page_021_img_01.jpg", "imageTitle": "图版 05 · 尼古拉·德·维勒加尼翁（Nicolas de Villegagnon，1510至1571）", "blocks": [["h", "布列塔尼人在巴西（Brésil）"], ["p", "尼古拉·德·维勒加尼翁，1510年生，1571年卒，马耳他骑士、布列塔尼副海军上将，却鲜为人知。"], ["p", "1540年代起，法国人不仅要与沿海印第安部落贸易，还想在巴西定居。亨利二世国王1547、1559年在鲁昂（Rouen）为他举办巴西节庆，对他印象深刻，遂出资支持维勒加尼翁上将率领的探险。"], ["p", "王室支持的加尔文教徒在南美建立殖民地，或可促进法国天主教徒与新教徒更好共处。"], ["p", "“大罗贝尔号”“小罗贝尔号”各载200人，“露水号”载100人，1555年夏末离开勒阿弗尔（Le Havre），11月10日抵达瓜纳巴拉湾，即今里约热内卢（Rio de Janeiro）。巴西由葡萄牙人卡布拉尔于1500年4月发现，初名圣克鲁斯之地，后法国商人称之为巴西。南极（Antarctique）法国的建立（1555–1560）维勒加尼翁定居一座美丽岛屿，在图皮南巴人土地上筑起科利尼堡，宽容收容胡格诺派与天主教徒。库汉贝贝国王热情款待，因印第安人与葡萄牙人关系恶劣。方济各会修士泰韦随军任神甫，试图归化土著。维勒加尼翁笨拙地禁止印第安人自由结合。尽管如此，法印关系尚好，引起葡萄牙人不满。1560年2月他们粗暴驱逐法国人，但其影响延续至1600年。"], ["h", "南美的首个法国殖民地"], ["p", "葡萄牙人攻占科利尼堡，短命殖民地终结。此次探险乍看收益微薄，文学与哲学影响却确凿：蒙田深切关注与异族人的关系，长期追问来到法国的巴西印第安人，写道“所谓野蛮，不过是不合自己习惯罢了”。"], ["p", "殖民者嚼的烟叶，瓜拉尼语称 petyma，后果有害。探险队成员著书，17世纪大获成功，今为民族志参考著作，如泰韦《南极法国志》。这位修士天性好奇、热爱自然，书中三章记述动植物，试图系统普查。"], ["p", "因此，尽管首次探险带来意想不到的智识成果，维勒加尼翁仍值得铭记为先行者、最多产的法国发现者之一。"]], "plateBlocks": [["p", "布列塔尼海军中将。1555年11月10日，驶入瓜纳巴拉湾，即今日里约热内卢所在地。"], ["p", "“大罗贝尔日号”“小罗贝尔日号”与“露水号”路线与地标瓜纳巴拉湾、巴西；科利尼堡（位于维勒加尼翁岛）；“黄油罐”即甜面包山。"], ["h", "殖民地始末"], ["p", "科利尼堡以宽容之风接纳新教徒与天主教徒，后氛围恶化。维勒加尼翁的专制令人难以忍受。1560年3月，葡萄牙人攻陷堡垒，这处短命的殖民地就此落幕。"]]}, {"id": "exp-06", "chapterId": "c16", "chapterLabel": "16世纪", "chapterDesc": "大航海开端与新大陆初探", "type": "spread", "num": 6, "badge": "06 / 44", "title": "让·里博（Jean Ribault）与勒内·德·洛多尼埃（René de Laudonnière）", "fullTitle": "让·里博（Jean Ribault）与勒内·德·洛多尼埃（René de Laudonnière）", "subtitle": "", "plateTitle": "让·里博（Jean Ribault）与勒内·德·洛多尼埃尔（René de Laudonnière，法属佛罗里达，1562至1565）", "image": "page_023_img_01.jpg", "imageTitle": "图版 06 · 让·里博（Jean Ribault）与勒内·德·洛多尼埃尔（René de Laudonnière，法属佛罗里达，1562至1565）", "blocks": [["h", "侦察探险，1562"], ["p", "1560年巴西（Brésil）殖民失败后，法国把目光投向佛罗里达（Floride）——西班牙（Espagne）人对北美东南地区的称呼。1513至1539年间西班牙人三次想在此建立据点，均告失败。这片土地1524年由维拉扎诺（Verrazano）兄弟发现。新教领袖科利尼上将梦想建立殖民地，为教友争取宗教自由。他说服查理九世支持法国在遥远世界立足。1562年2月18日，里博率首支侦察队从勒阿弗尔（Le Havre）启航，两艘三桅小船稳航性好；一艘由里博指挥，另一艘由科利尼副手洛多尼埃指挥。"], ["h", "罗亚尔堡的建立"], ["p", "探险队4月30日望见北纬29°30′岩岬，命名法兰西角，再北上至马丁罗亚尔港，即南卡罗来纳之地。与蒂穆夸印第安人最初接触友好。里博违抗命令留30人驻守，1562年7月返回迪耶普（Dieppe）。法国内战爆发，里博避走英国（Angleterre）。等待援军期间疏于开垦，留守者饥饿中造破船穿越大西洋（Atlantique），历经噩梦航程，最终被英国船救起。"], ["h", "卡罗琳堡的创建"], ["p", "1564年教派和平恢复，科利尼重启佛罗里达计划。300人探险队由洛多尼埃指挥，4月22日乘三船离开勒阿弗尔，在迈河河口岛上定居，命名卡罗琳殖民地纪念查理九世。选址因稻米玉米丰饶，并吸取前次失败教训。与印第安首领萨图里奥纳结盟，不幸把法国人卷入部落冲突。"], ["p", "第二次殖民草草收场：耕作混乱、黄金匮乏、殖民者不和。1565年8月里博奉命接替洛多尼埃抵达。9月4日梅嫩德斯率八艘西班牙强舰出现，奉菲利普二世之命“不惜一切代价”摧毁法国殖民地、占领佛罗里达。西班牙人建圣奥古斯丁，迅速占据军事优势。"], ["p", "里博船队在代托纳海滩搁浅，他仍试图救援，不幸与五百同伴在曼塔萨斯湾（今屠杀溪）遇害。极少人逃脱作证：洛多尼埃、沙耶，尤其是画家莫尔格，保住画册，成为研究印第安部落的珍贵资料。"], ["p", "失败深层原因归于美第奇的卡特琳：她不愿对西班牙开战，未支持科利尼对抗菲利普二世。"], ["p", "此后新教徒被西班牙视为不法之徒。要等到尚普兰（Champlain），法国才有又一次美洲殖民尝试。"]], "plateBlocks": [["p", "欢喜。"], ["p", "1562年5月1日，五月河一带；5至6月勘察海岸。记载：“我们见这片土地宜人悦目，心生”“酋长以百般温情与友谊接待我们。”"], ["p", "1564年6月，法国胡格诺派修建卡罗琳堡；另有夏尔堡。"], ["h", "屠杀与报复"], ["p", "1565年9月20日，佩德罗·梅内德斯率领的西班牙天主教徒屠杀了全部胡格诺派。1568年4月，德·古尔格上尉率队远征报复，歼灭西班牙人。"]]}, {"id": "exp-07", "chapterId": "c17", "chapterLabel": "17世纪", "chapterDesc": "新法兰西与大洋航线开拓", "type": "spread", "num": 7, "badge": "07 / 44", "title": "萨米埃尔·尚普兰", "fullTitle": "萨米埃尔·尚普兰（Samuel de Champlain，1603–1633）", "subtitle": "Samuel de Champlain，1603–1633", "plateTitle": "塞缪尔·尚普兰（Samuel de Champlain，1567至1635），新法兰西之父", "image": "page_025_img_01.jpg", "imageTitle": "图版 07 · 塞缪尔·尚普兰（Samuel de Champlain，1567至1635），新法兰西之父", "blocks": [["h", "为发现而生的童年"], ["p", "萨米埃尔·尚普兰生于海员家庭，父亲是航海家，带他初识大海。一位好神父启蒙他，培养求学兴趣与绘画天赋。他年轻时便航海，35岁已是勇敢有名的舰长，被商业公司派往考察圣劳伦斯（Saint-Laurent）河沿岸殖民可能；渔民早已惯于在大河入口交换毛皮。尚普兰博学好奇、热爱探索。卡蒂埃开辟了航线，真正的发现者则是尚普兰。"], ["p", "1604–1607，阿卡迪亚（Acadie）的占领、探险与绘图阿卡迪亚是加拿大（Canada）最东端半岛。1604年探险队定居圣十字河，建立首个据点罗亚尔港（又名安纳波利斯）。让·德·博拉获得这片领地作为采邑，须抵御英国攻击。尚普兰三年投身探险、绘图与考察。"], ["h", "魁北克（Québec）毛皮商站"], ["p", "1608年尚普兰获亨利四世招募殖民者，在圣劳伦斯湾深处建立新据点魁北克，便于海防。"], ["p", "他与休伦人、阿尔冈昆人建立友好贸易关系，助其对抗西迁的易洛魁人。1609年他发现一处大湖，后以尚普兰命名。"], ["p", "这位热忱的发现者将在故土与新法兰西之间多次往返，他极爱那里的森林。1610年他迎娶孔代亲王亨利的近亲，被任命为新法兰西副职。他选派年仅20岁的艾蒂安（Jean-LouisÉtienne）·布鲁莱深入内陆：多伦多、休伦湖、安大略湖、伊利湖。布鲁莱从结交的印第安人那里学会追踪路径、辨识动植物。"], ["h", "尚普兰探索渥太华地区"], ["p", "1613年尚普兰溯渥太华河而上，在今首都渥太华所在地竖起十字架，愈发向西推进，寻找香料和东印度（Indes）航线的初衷未泯。他作为发现者和建设者持续工作，促成印第安各部族和平。路易十三任命黎塞留为商务大臣，后者决意打造商贸与战争舰队。有人说加拿大无金银矿，他答：“我所知最美的矿藏，是小麦、葡萄酒、牲畜和粮食；新法兰西土地相当肥沃。”黎塞留任命拉济伊指挥官为阿卡迪亚总督，把这片30公顷地区治理得井井有条，抵御住英国觊觎。"]], "plateBlocks": [["p", "国王在整个圣劳伦斯河流域的副督。1604至1607年占有阿卡迪亚（Acadie），勘察并测绘地图。"], ["p", "1608年在魁北克（Québec）设立毛皮贸易站。地图标注：加斯佩、阿卡迪亚、魁北克、圣克鲁瓦、皇家港、蒙特利尔、尼皮辛湖、渥太华河、尚普兰湖、安大略。"], ["p", "1609年抵达尚普兰湖一带；与休伦人、阿尔冈昆人保持友好与贸易关系。1613至1616年勘察渥太华河上游地区。"]]}, {"id": "exp-08", "chapterId": "c17", "chapterLabel": "17世纪", "chapterDesc": "新法兰西与大洋航线开拓", "type": "spread", "num": 8, "badge": "08 / 44", "title": "卡维利耶·德·拉萨尔", "fullTitle": "卡维利耶·德·拉萨尔（La Salle）", "subtitle": "La Salle", "plateTitle": "卡韦利耶（Cavelier de La Salle）·德·拉萨勒（1643至1687），路易斯安那（Louisiane）的奠基者", "image": "page_027_img_01.jpg", "imageTitle": "图版 08 · 卡韦利耶（Cavelier de La Salle）·德·拉萨勒（1643至1687），路易斯安那（Louisiane）的奠基者", "blocks": [["h", "加拿大（Canada）历险"], ["p", "拉萨尔生于1643年，受耶稣会教育，任教后于1669年脱离神职，投奔蒙特利尔的哥哥，投身毛皮贸易。1675年获封拉萨尔名号。他聪慧有见识，建造并下水“狮鹫号”，1679年驶入伊利湖，保障大湖毛皮贸易。这位“加拿大沃邦”沿途设立堡垒据点，在密歇根湖畔建起克雷韦科尔堡，刻下铭文：“事业将使我们的名字在身后长存。”马尔凯特神父随他同行，赢得印第"], ["p", "安人之心。"], ["h", "美洲，从北到南"], ["p", "一直寻找通往中国（Chine）的航线，1680年1月他冒雪离开密歇根堡，乘狗拉雪橇相继下到伊利诺伊，1682年抵达密西西比河，旅程逾5200公里。"], ["p", "同年4月9日他终于抵达密西西比河口，所到之处备受友善接待。他考察大河三角洲，以路易十四之名命名路易斯安那（Louisiane），受命在此建立殖民地。他创立新奥尔良，不久被英裔加拿大人驱逐的法裔阿卡迪亚（Acadie）人迁入。法语经阿卡迪亚人演变，孕育出卡津语。"], ["h", "路易斯安那殖民"], ["p", "返回法国后他获许可定居路易斯安那，修改地图把河口西移，对这片领土满怀热情。1684年率四艘船载320名新移民再赴美洲。17世纪末经度测量仍不精确，我们的冒险家由此大错特错，在墨西哥（Mexique）湾登陆，即今得克萨斯，远离大河口。12月风暴冲散编队，拉萨尔在马塔戈尔达湾搁浅，船员在海盗、印第安人袭击与疾病折磨下惨状骇人。"], ["p", "1687年3月19日，拉萨尔遭哗变谋害，随从亦被杀。他曾说：“事业越值得，险阻艰辛便越”多。"], ["p", "他的驳船“美女号”1995年在得克萨斯马塔戈尔达湾泥沙中被考古发现。汽车品牌拉萨尔及美国（États-Unis）多地地名皆为纪念他；凯迪拉克本人也是加斯科涅探险家。"]], "plateBlocks": [["p", "1679年8月，他在伊利湖下水“狮鹫号”（60吨、7门炮），以保障五大湖的毛皮贸易。这位“加拿大的沃邦”沿途修筑堡垒、宣示占有。"], ["p", "1682年他沿密西西比河而下，4月抵达河口沼泽。4月9日为纪念路易十四，将所发现的领地命名为“路易斯安那”。"], ["h", "船队与结局"], ["p", "四艘船：若利号、圣弗朗索瓦号、可亲号（轻型帆船）、美丽号（长艇）；另设圣路易斯堡于马塔戈达。"], ["p", "1685年路易十四拨给他四艘船，载来320名移民。因经度计算失误，殖民地落脚在马塔戈达湾。"]]}, {"id": "exp-09", "chapterId": "c17", "chapterLabel": "17世纪", "chapterDesc": "新法兰西与大洋航线开拓", "type": "spread", "num": 9, "badge": "09 / 44", "title": "克洛德·德·福尔班", "fullTitle": "克洛德·德·福尔班（Claude de Forbin）", "subtitle": "Claude de Forbin", "plateTitle": "克洛德·福尔班（Claude de Forbin，1656至1733），暹罗（Siam）海军统帅与将领", "image": "page_029_img_01.jpg", "imageTitle": "图版 09 · 克洛德·福尔班（Claude de Forbin，1656至1733），暹罗（Siam）海军统帅与将领", "blocks": [["h", "火枪手与水手"], ["p", "克洛德·德·福尔班1656年生于罗讷河口一个海员望族。他一生非凡，满是异域见闻与传奇经历。"], ["p", "聪慧、好奇、热烈的福尔班个性鲜明。他在桨帆船上学航海，后加入火枪手，参加佛兰德斯与阿图瓦战役。曾因决斗被判死刑，后冒充身份重返海军，任军官。他在葡萄牙（Portugal）海岸和阿尔及尔（Alger）面前作战如雄狮，以勇猛闻名。晋升中尉后，乘40炮船“飞鸟号（L'Oiseau）”赴印度（Indes）洋（Indien），执行外交、科学与商业任务，由30炮护卫舰“恶意号”伴随。耶稣会士也想在印度洋和中国（Chine）海沿岸传教。"], ["h", "为暹罗（Siam）出战的海军将领"], ["p", "1685年3月3日小舰队离开布雷斯特（Brest），经好望角、巴达维亚北上至暹罗湾。福尔班率使团赴曼谷（Bangkok）、阿瑜陀耶（Ayuthia），研究暹罗宫廷向国王致敬的繁复礼仪。为福尔班的人格与将才所吸引，暹罗国王纳莱封他为“洞悉一切光明、深谙战争之道的神祇”。29岁的他成为暹罗海军少将兼统帅，国王赐宅邸、仆役和两头大象代步。"], ["h", "暹罗军事指挥"], ["p", "精力充沛的福尔班投身暹罗军队训练，三年间熟稔各种操典，把国王的士兵训练得炉火纯青。"], ["p", "1688年虽深得君主满意，他仍决定返法，怅然若失。途经尼科巴、安达曼群岛，抵达本地治里（Pondichéry）候船归国。"], ["p", "他的文笔在描述居民、风俗与政事时颇具现实感与好奇心。海军国务秘书安排他与路易十四会谈。他清晰陈述暹罗的强弱及东印度公司可利用的有限商贸潜力，并承认该国地处印度或中国航线的战略要冲。"], ["h", "一代海军名将"], ["p", "1688至1715年间，福尔班参与所有海军行动，指挥护卫舰、战船、舰队，多次击败荷兰人和英国人；1690年与让·巴尔（Jean Bart）在英吉利海峡（Manche）、与图维尔在贝济耶并肩。1715至1730年撰写《回忆录》，生动描绘太阳王时代，1993年再版。"]], "plateBlocks": [["p", "路易十四派出一个政治、宗教、科学与贸易使团，福尔班海军中尉随团前往。1685年9月，使团乘皇家舟船抵达阿瑜陀耶（Ayuthia）。"], ["h", "路线与地标"], ["p", "暹罗王国及周边；曼谷（Bangkok）、阿瑜陀耶、暹罗湾、马六甲海峡、苏门答腊、巽他海峡、巴达维亚；船队为“恶念号”与“飞鸟号（L'Oiseau）”。"], ["h", "暹罗尊号与归国"], ["p", "纳莱王赏识福尔班，授予“帕拉·沙空·迪·颂·宽”尊号，意为“兼具全部智慧与战争经验的神祇”。因对麾下军队的表现失望，他于1688年返回法国。"]]}, {"id": "exp-10", "chapterId": "c17", "chapterLabel": "17世纪", "chapterDesc": "新法兰西与大洋航线开拓", "type": "spread", "num": 10, "badge": "10 / 44", "title": "雅克·古安·德·博谢纳", "fullTitle": "雅克·古安·德·博谢纳（Jacques Gouin de Beauchesne，1698–1701）", "subtitle": "Jacques Gouin de Beauchesne，1698–1701", "plateTitle": "古安·德·博谢纳（Gouin de Beauchesne，1699至1701）", "image": "page_031_img_01.jpg", "imageTitle": "图版 10 · 古安·德·博谢纳（Gouin de Beauchesne，1699至1701）", "blocks": [["h", "国王国库空虚"], ["p", "路易十四迫切需要财力支撑日益耗费的战争。奥格斯堡同盟战争结束后，他垂涎秘鲁（Pérou）黄金，决定派商业探险队前往这处西班牙王室富庶封地。为这趟危险精细的情报任务，他选了一位惯于北大西洋（Atlantique）风浪的老水手，任命为船长。"], ["h", "雅克·古安·德·博谢纳其人"], ["p", "博谢纳曾任前次南美探险队大副。他指挥两艘护卫舰“佩利波号”“莫勒帕伯爵号”，1698年12月17日从拉罗谢尔启航赴里约，兵力约330人。长途停靠补给后取道南下巴塔哥尼亚水道，试图水文测绘。天气恶劣：狂风、雪雹、阴沉压抑，严寒惊人。巴塔哥尼亚土著友善好客，双方关系融洽。探险历时近六个月，1700年1月20日两舰驶入太平洋（Pacifique）。杜普莱西斯工程师的记述成为首部完整描述麦哲伦（Magellan）海峡的文献。"], ["h", "智利（Chili）海岸沿线"], ["p", "舰队北上停靠智利瓦尔迪维亚，那里对西班牙人态度冷淡；驻军忌惮海盗来袭。"], ["p", "法国人开展商业与情报行动，搜集军事情报，抵达秘鲁在利马停留。航程还熟知海盗常用锚地，如加拉帕戈斯群岛（停留近三个月）。1701年1月，疲惫且多人患病者取道合恩角返航。重回南大西洋后发现一座海鸟栖息、地图未标之岛，命名博谢纳岛，沿用至今。大片海岸线因杜普莱西斯的勘测定下，纠正近四十海里误差。"], ["h", "里约返程停靠"], ["p", "里约港生机盎然，贸易活跃。葡萄牙人以石砌炮台扼守海湾入口。城里建大教堂、众多教堂修道院，种植烟草、木薯、稻米，甘蔗制糖酿酒，咖啡种植兴旺，靠被掳离故土的劳工（多为安哥拉人）维系。不久淘金热将涌入里约。"], ["h", "返回罗什福尔（Rochefort）"], ["p", "1701年8月6日水手们重归法国，欢欣不已。探险记让太阳王大悦。此行展示了法国水手沿秘鲁、智利海岸贸易的能力，水平不逊于西、葡邻国。巴塔哥尼亚首次被讲述；传给法国水手的航海情报随即被西班牙满心不悦地利用起来。"]], "plateBlocks": [["h", "海”"], ["p", "奉命指挥路易十四下令的远征：1699年3月1日至1701年8月7日，为给法国商贸开辟“新南。目标是秘鲁（Pérou）黄金。"], ["h", "航线与地标"], ["p", "加拉帕戈斯、赤道、卡亚俄、阿里卡、里约热内卢、瓦尔迪维亚、马尔维纳斯、博谢纳岛、合恩角（Cap Horn）。"], ["p", "历时七个月，“费利波号”与“莫勒帕伯爵号”在麦哲伦（Magellan）海峡逆风航行，饱受狂风盘旋之苦；难得的平静时刻，得以接触“这些可怜、温和而殷勤的人”。"], ["p", "记载：“巴塔哥尼亚人觉得这种生活惬意，故土迷人。”"]]}, {"id": "exp-11", "chapterId": "c18", "chapterLabel": "18世纪", "chapterDesc": "启蒙时代的环球科考与制图", "type": "spread", "num": 11, "badge": "11 / 44", "title": "马埃（Mahé de La Bourdonnais）·德·拉布尔多内（Bourdonnais） ·", "fullTitle": "马埃（Mahé de La Bourdonnais）·德·拉布尔多内（Bourdonnais） ·", "subtitle": "", "plateTitle": "马埃（Mahé de La Bourdonnais）·德·拉布尔多内（1699至1753）", "image": "page_033_img_01.jpg", "imageTitle": "图版 11 · 马埃（Mahé de La Bourdonnais）·德·拉布尔多内（1699至1753）", "blocks": [["h", "法兰西岛与波旁岛（Bourbon）总督"], ["h", "贝尔特朗·弗朗索瓦，拉布尔多内伯爵，圣马洛航海家"], ["p", "贝尔特朗-弗朗索瓦生于1699年2月11日，时值路易十四王朝末年。1724年任东印度（Indes）公司船长，在印度洋（Indien）历次法英利益冲突中屡建战功。"], ["h", "商业公司及其在探险中的作用"], ["p", "两家商业公司在航海探险领域发挥了典范作用。法国西印度公司1664年由科尔贝尔创立，设于勒阿弗尔（Le Havre），主要与向西开辟的路易斯安那（Louisiane）、圣多明各（Saint-Domingue）等殖民地通商。公司享有非洲与美洲大西洋（Atlantique）沿岸法属领地的所有权及对美贸易垄断权。这些殖民地种植园发达，蔗糖与烟草为主要货品。"], ["p", "东印度公司同年成立，目标是“自南非远航通商，遍及印度与东方诸海”远程贸易垄断权，意在抗衡英国与荷兰的东印度公司。，并享有五十年"], ["h", "马埃开发法属印度洋诸岛"], ["p", "受路易十五任命为法兰西岛与波旁岛总督，1735至1744年十年间，他倾力建设路易港——即今毛里求斯（Maurice）岛未来首府。他兼顾各岛的军事与经济发展：此地是印度航路上的战略要冲。他以远见辟建果园补给船员，修建仓库，组建船坞。后转入王家海军，1740年任护卫舰舰长。英国海军上将皮特曾言：“只要法国人据有法兰西岛，英国人便主宰不了印度。”"], ["h", "在印度法国商馆的辉煌战绩"], ["p", "1741年，他率领临时编成的分舰队攻占印度商馆马亚利；此战之后，该城即以他命名。马埃商馆一直保留法国管辖直至1954年。"], ["p", "此后他驰援被英国人围困于本地治里（Pondichéry）的印度法国商馆总督迪普莱，崭露头角。1746年马埃攻占马德拉斯。他与迪普莱发生争执，被后者指控贪腐，判处巴士底狱监禁三年，后获判无罪。狱中他撰写长篇备忘录为己辩护，终使冤屈得伸。这一圆满结局却是苦涩的胜利：两家公司的两位大航海家迪普莱与马埃，竟如此无端猜忌、相互伤损，令人痛惜。一个世纪后，拉布尔多内的孙子摘录这份备忘录的主要章节，写成其惊险光荣一生的传记。"], ["h", "皮埃尔·普瓦夫尔"], ["p", "在拉布尔多内事业之外，还应提及一位杰出法国人，他堪称其精神上的“表亲”。皮埃尔·普瓦夫尔1719年8月23日生于里昂（Lyon），热衷植物学，并密切关注荷兰人经营兴盛的精细香料贸易。他决心从巴达维亚人手中夺下这些名产的垄断权，把肉豆蔻树与丁香树引种到法兰西岛。1767年他任法兰西岛与波旁岛总管，任职至1772年。著名的庞普勒穆斯植物园正是在他出色任内创建。许多史家认为，在他推动下法兰西岛兴盛一时，普瓦夫尔可称拉布尔多内事业的卓越继承者。"]], "plateBlocks": [["p", "1735至1744年任法兰西岛与波旁岛（Bourbon）总督。"], ["p", "路易港的缔造者。"]]}, {"id": "exp-12", "chapterId": "c18", "chapterLabel": "18世纪", "chapterDesc": "启蒙时代的环球科考与制图", "type": "spread", "num": 12, "badge": "12 / 44", "title": "拉扎尔·皮科（Lazare Picault），塞舌尔（Seychelles）的发现者", "fullTitle": "拉扎尔·皮科（Lazare Picault），塞舌尔（Seychelles）的发现者", "subtitle": "", "plateTitle": "拉扎尔·皮科（Lazare Picault，1700至1748），单桅帆船“伊丽莎白号”舰长", "image": "page_036_img_01.jpg", "imageTitle": "图版 12 · 拉扎尔·皮科（Lazare Picault，1700至1748），单桅帆船“伊丽莎白号”舰长", "blocks": [["p", "拉扎尔·皮科，1700年生于土伦（Toulon），任东印度（Indes）公司舰长，负责法兰西岛与波旁岛（Bourbon）海域。"], ["p", "1742年，法兰西岛总督马埃（Mahé de La Bourdonnais）·德·拉布尔多内（Bourdonnais）委派他率领探险队，前往法兰西岛北部及东北海域，首要目标是寻找一条从马斯克林群岛（Mascareignes）通往印度的更短航线，此事关乎商贸公司的战略利益。"], ["p", "拉扎尔指挥两艘小船——单桅帆船“伊丽莎白号”与小艇“查理号”——驶入印度洋（Indien）群岛深处。"], ["h", "发现塞舌尔群岛"], ["p", "尽管阿拉伯商人早知塞舌尔群岛存在，直到16世纪葡萄牙人才将其标入地图，取名马斯克林群岛。当时岛上无人居住。18世纪初，这里曾是海盗藏身之所。由于地图粗疏、暗礁浅滩密布，群岛海域航行十分危险。"], ["p", "一次航行误差让皮科以为抵达了古地图上的“三兄弟群岛”，实则是塞舌尔最大的马埃岛。"], ["p", "为纪念总督马埃，1742年11月19日将岛命名为马埃，沿用至今。那个年代这类误差十分常见，海图纬度常有几十海里偏差，经度偏差更大。"], ["p", "如今群岛共统计出115座大小岛屿，主岛三座：最大的马埃岛；普拉兰岛（得名于路易十五的海军大臣，皮科最初称棕榈岛）；拉迪格岛，1768年由马里翁·迪弗雷纳（Marion-Dufresne）命名。"], ["p", "皮科的同伴在马埃岛发现大量鸟类（鹦鹉、鸠鸽、乌鸫等）和鳄鱼、陆龟、猴子等各类动物，但未见定居人类痕迹，或许只有海盗短暂出没。"], ["p", "群岛最初名“丰饶群岛”，后改称“拉布尔多内群岛”。1743至1744年又组织探险，全面考察这一新发现。皮科停泊在主岛一处海湾，此后该湾得名拉扎尔湾。"], ["p", "马埃岛地势最高，塞舌尔山海拔910米。港口最初名皇家港（Port-Royal），今为塞舌尔共和国首都维多利亚所在地。"], ["p", "棕榈岛是花岗岩岛屿，位于马埃岛东北40公里，风光独特；其五月谷保留原始森林，已列入联合国教科文组织世界遗产。岛上生长一种本地椰树，高40米，称海椰子，即闻名遐迩的海椰，塞舌尔选它作为国徽图案。"], ["h", "殖民者定居"], ["p", "1744年战争推迟了定居计划，直至1756年法国正式占领群岛。群岛又易新名，以纪念路易十五的财政大臣让·莫罗·德·塞舌尔。"], ["p", "因此，群岛最早的移民与殖民者是法国人。他们看中此地丰沛水源（宜于耕作）和优质林木（便于修理帆船）。有人憧憬矿藏，有人寻觅欧洲珍视的香料；皮埃尔·普瓦夫尔将香料引种于此。"]], "plateBlocks": [["p", "“丰饶岛”（塞舌尔）的发现者，该地当时是海盗藏身之所。"], ["p", "航行记：“我们按惯例武装登岸，未见一人，也从无有人居于此地的痕迹。"], ["p", "1742年11月19日，“伊丽莎白号”与“查理号”停泊于此。”"]]}, {"id": "exp-13", "chapterId": "c18", "chapterLabel": "18世纪", "chapterDesc": "启蒙时代的环球科考与制图", "type": "spread", "num": 13, "badge": "13 / 44", "title": "骑士让-弗朗索瓦·德·叙尔维尔", "fullTitle": "骑士让-弗朗索瓦·德·叙尔维尔（Surville）", "subtitle": "Surville", "plateTitle": "骑士德·叙尔维尔（le chevalier de Surville，1717至1770），“圣约翰洗礼者号”舰长", "image": "page_039_img_01.jpg", "imageTitle": "图版 13 · 骑士德·叙尔维尔（le chevalier de Surville，1717至1770），“圣约翰洗礼者号”舰长", "blocks": [["p", "使命：“航向太平洋（Pacifique）！”"], ["p", "上司称他为“杰出航海家、优秀军人，堪当大任，勤勉、机敏、坚毅果断”，叙尔维尔的命运非同寻常。让-弗朗索瓦1717年生于路易港，可谓命定之地：又是一位东印度（Indes）公司的果敢船长，以热爱探险著称。1764年4月，他乘“普拉斯兰公爵号”护送洛里斯顿总督抵达本地治里（Pondichéry），扶其接管刚收复的法国商馆。"], ["p", "1767年，他任本地治里高级议事会成员，决定在南特定制一艘船，赴太平洋鲜为人知的地区探险。他由此指挥这艘精良战舰——500吨、36门炮的“圣约翰洗礼者号”，并获大臣舒瓦瑟尔-普拉斯兰委派，在太平洋寻觅并占据据点。"], ["h", "所罗门群岛水文测绘"], ["p", "1767年6月自本地治里启程东航。船员114名，另配27名印度水手与24名士兵。四名军官统领：两名副长、三长为拉贝与波蒂埃·德洛尔姆，两名旗官中有于格·德·叙尔维尔，是让-弗朗索瓦的侄子。"], ["p", "首经马六甲海峡，8月停靠巴希群岛的蒙茅斯岛。10月6日，叙尔维尔在一座未见于《东方海王星》参考海图的岛上勘得一处优良锚地，为纪念大臣命名为普拉斯兰港。事后查明，此岛即所罗门群岛的圣伊莎贝尔岛。海岸轮廓与浅滩均被精确测绘。"], ["h", "意外遭遇"], ["p", "起初往来友好，一名巴布亚青年愿协助他们而随船登岸；但拉贝中尉心存戒心，并不相信表面平静。10月14日取水补给时，分队遭到食人土著猛烈袭击——那名巴布亚人引他们落入了伏击。"], ["p", "小舟被乘独木舟的围攻者包围，对方手持黑矛（方头、尖头）与红木木棒。拉贝下令在八英尺距离内开火，巴布亚人惊得呆立原地！尽管如此，水手行列中仍有十五人阵亡。“这些蛮族诡计多端……他们颈挂人牙项链，可见素来凶悍。”叙尔维尔在航海日志中写道："], ["p", "“被迫走到杀人这一残酷地步，无论对方多么凶蛮恶毒，终归令人难过。”"], ["p", "10月22日，叙尔维尔测定了马莱塔岛、圣克里斯托瓦尔岛、圣伊莎贝尔岛的方位，约与悉尼（Sydney）同纬度，位于新喀里多尼亚（Nouvelle-Calédonie）西北。他继续南行，远在澳大利亚（Australie）外海，船员已饱受疾病折磨。"], ["h", "新西兰（Nouvelle-Zélande）"], ["p", "随后转向东，12月12日抵达新西兰北角。12月28日，探险队遭遇极强热带风暴，阵亡六十二人。幸存者处境凄惨，尤以尚未能预防的坏血病为患。"], ["h", "返航法国"], ["p", "叙尔维尔仍于1770年1月1日横渡太平洋，前往西班牙属美洲，以求修船补给。1770年3月24日，历经艰险航程后，瞭望哨望见胡安·费尔南德斯海岸，4月4日望见秘鲁（Pérou）海岸。4月7日，在奇尔卡锚地，叙尔维尔骑士乘小艇抢越滩头时落水，意外身亡。"], ["p", "因船只被西班牙人扣押，返航迟至1773年4月7日才启程。8月28日终于回到洛里昂（Lorient），距船队出发已逾六年。其航行记述于1783年出版，题为《南海新航行记》。"]], "plateBlocks": [["p", "1769年10月14日，普拉斯兰港取水处伏击。记载：方多么凶蛮恶毒，终归令人难过。”"], ["h", "航线与地标"], ["p", "“被迫走到杀人这一残酷地步，无论对所罗门群岛、普拉斯兰港、洛里斯顿、新西兰；自普拉斯兰至洛里斯顿，五十一人死于坏血病。"], ["p", "1769年12月17日抵洛里斯顿湾。“我们察觉他们似有攻击我方之意。"], ["p", "心；见炮弹落到很远，酋长惊叹不已。”船长赠酋长一件背"]]}, {"id": "exp-14", "chapterId": "c18", "chapterLabel": "18世纪", "chapterDesc": "启蒙时代的环球科考与制图", "type": "spread", "num": 14, "badge": "14 / 44", "title": "马克·约瑟夫·马里翁-迪弗雷纳（Marc-Joseph Marion du Fresne）与朱利安·马里·克罗泽（Julien-Marie Crozet）", "fullTitle": "马克·约瑟夫·马里翁-迪弗雷纳（Marc-Joseph Marion du Fresne）与朱利安·马里·克罗泽（Julien-Marie Crozet）", "subtitle": "", "plateTitle": "马里翁·迪弗雷纳（Marion-Dufresne）与克罗泽（Crozet），寻", "image": "page_042_img_01.jpg", "imageTitle": "图版 14 · 马里翁·迪弗雷纳（Marion-Dufresne）与克罗泽（Crozet），寻", "blocks": [["h", "以英勇崭露头角"], ["p", "果敢的航海家马克·约瑟夫1724年生于圣马洛（Saint-Malo）。22岁时，他在英国舰队眼皮底下从苏格兰搜寻并带回苏格兰王位觊觎者查理-爱德华·斯图亚特——后者刚在复辟王国的尝试中受挫——由此声名鹊起。他被破格任命为王家海军护卫舰中尉，参加多次军事行动。此后他时而经商、时而身着军装，航行于中国（Chine）海，再随阿什分舰队进入印度（Indes）洋，作战英勇获胜。"], ["p", "定居法兰西岛（Île de France）后，他率侦察队前往塞舌尔（Seychelles）群岛，经营种植园，从事贸易。"], ["p", "布干维尔（Bougainville）环球航行时带回一位土著奥图鲁，二人结下情谊；布干维尔许诺设法送他返回故土，并同意资助他前往法兰西岛的航程，1770年请群岛总督安排其登船赴帕皮提（Papeete）。"], ["p", "东印度公司解散后赋闲在家的马里翁-迪弗雷纳当即请缨，送奥图鲁回塔希提（Tahiti）。他认为这是一举抵达新西兰（Nouvelle-Zélande）、进而考察南方大陆的良机。与此同时，凯尔盖朗（Kerguelen）舰长在布雷斯特（Brest）也申请送回奥图鲁，未获选中；但他另获海军大臣批准，组织一次南方陆地探险考察。"], ["h", "启航前往太平洋（Pacifique）"], ["p", "法兰西岛总督德·罗什先生借给马里翁-迪弗雷纳两艘轻型帆船：“马斯卡兰号”与“卡斯德里侯爵号”。为取得这笔王家贷款，马里翁抵押了全部家产，并承诺以经商所得偿还开支，尤其是从摩鹿加（Moluques）群岛、帝汶（Timor）返航后的收益。马里翁是久经风浪的圣马洛人，时年四十。他挑选熟识、勇敢干练的布列塔尼人朱利安·克罗泽任“马斯卡兰号”副手。"], ["p", "克罗泽1728年生于路易港，十一岁起便在世界各地商船航行：中国、印度、非洲……王家海军军官迪克莱斯默尔指挥“卡斯德里侯爵号”。"], ["h", "改变目的地"], ["p", "两船1771年10月启航，约定在好望角会合补给。不幸的是，航行途中，善良友善、深得众人喜爱、也是此次远征首要理由的奥图鲁，于11月6日暴病身亡。再无前往帕皮提的理由：马里翁决定自好望角直接取道南下。他会是第一个发现传说中南方大陆的人吗？"], ["h", "发现克罗泽群岛与马里翁群岛"], ["p", "两船1771年12月28日离开好望角，1月13日发现第一组群岛，命名为马里翁群岛；1月29日发现克罗泽群岛。为避恶劣天气，他们继续东行，3月6日抵塔斯马尼亚（Tasmanie）东南海岸。此地不宜居留，遂转向新西兰，5月3日锚泊于群岛湾。"], ["p", "起初与毛利人关系良好，马里翁甚至被尊为当地大酋长。但两个月后惨剧爆发：船上木匠为修桅杆砍伐树木，无意间砍倒一棵神圣之树。马里翁-迪弗雷纳及二十余名部下遭食人土著屠杀。克罗泽接管“马斯卡兰号”，迪克莱斯默尔接替马里翁，两船取道关岛与菲律宾（Philippines）撤回。"], ["p", "此次远征历时近十八个月，经济上损失惨重：马里翁-迪弗雷纳家族负债破产，两船水手始终未领到薪饷。克罗泽则继续在海军供职，战绩卓著，1780年殒命海上。"]], "plateBlocks": [["h", "觅南方大陆"], ["p", "1772年1月，轻型帆船“马斯卡兰号”与“卡斯德里侯爵号”发现马里翁-爱德华王子岛及克罗泽群岛。占领仪式上，将羊皮文书封入瓶中。"], ["h", "关岛与新西兰（Nouvelle-Zélande）"], ["p", "关岛是第一片友善土地：“离开这片可爱之地，我满怀不舍；愿在此终老。"], ["p", "日抵新西兰，群岛湾内酋长乘雕花独木舟热情迎接，塔库里酋长为马里翁加冕。”1772年5月3"], ["h", "远隔重洋的屠杀"], ["p", "1772年6月砍伐树木修理桅杆，或触犯了禁忌之树。6月12日马里翁应塔库里之邀，带十六名水手前往，再未归来。6月15日伐木劳役，十一人遇害。土著扑向他们，杀死并肢解了他们。"]]}, {"id": "exp-15", "chapterId": "c18", "chapterLabel": "18世纪", "chapterDesc": "启蒙时代的环球科考与制图", "type": "spread", "num": 15, "badge": "15 / 44", "title": "骑士让-夏尔·德·博尔达", "fullTitle": "骑士让-夏尔·德·博尔达（Borda） · 海军军官生的楷模", "subtitle": "Borda", "plateTitle": "骑士德·博尔达（le chevalier de Borda，1733至1799），“花神号（La Flore）”上（1771至1772）", "image": "page_045_img_01.jpg", "imageTitle": "图版 15 · 骑士德·博尔达（le chevalier de Borda，1733至1799），“花神号（La Flore）”上（1771至1772）", "blocks": [["h", "学者与数学家"], ["p", "让-夏尔·德·博尔达1733年生于达克斯。一位热衷科学的表亲引导他接触数学与自然科学，这令这位少年天才深受鼓舞，他后来成为18世纪最伟大的工程师之一。他自愿进入军事工程师行列。1753年向达朗贝尔提交一篇纯几何论文；1756年从事弹道学相关研究，改良水轮与水泵，探讨弹丸在空中的阻力。1767年转向水文测绘与地图学。1772年以弹道学声望入选科学院。十五年后，1787年，他被公认为测定海上船位诸方法的国际权威。1795年与拉瓦锡、蒙日一道为法国建立公制单位。"], ["h", "钟表航测（1771至1772）"], ["p", "1771年研究航海体系后，他概括道：“我们只认可两种定位方法：一靠航海钟表，二靠月距法。”"], ["p", "博尔达争取组织一次航测，检验各类钟表型号。因为在海图上标定船位或新发现地，即测定经纬度，是战略必需。"], ["p", "测量天体在地平线上的高度可定纬度；而作为基准经线计时工具的航海钟表，唯有它能精确测定经度。此次航测验证了法国名匠贝尔图与勒鲁瓦的成果，二人与英国同行竞争激烈、互不相让。"], ["h", "测算之行"], ["p", "“花神号（La Flore）”1771年10月29日离开布雷斯特（Brest），南下经加的斯，抵摩洛哥（Maroc）萨莱，锚泊马德拉（Madère）。驶往安的列斯的航线是经典老路：经加那利（Canaries）、达喀尔（Dakar），继而横渡北大西洋（Atlantique），途经塞内加尔外海的佛得角群岛，驶向加勒比海弧岛与马提尼克（Martinique）。"], ["p", "“花神号”再北上纽芬兰（Terre-Neuve），锚泊圣皮埃尔，按传统出航赴欢乐渔场捕鳕，随后驶往冰岛与法罗群岛外海的汹涌海域。沿岸航行挪威（Norvège），停靠哥本哈根、敦刻尔克，终于1772年10月8日返回盼望已久的布雷斯特：钟表与布雷斯特时完全吻合！任务圆满完成。此行途中，博尔达研制出反射测角环，通称“博尔达环”。"], ["h", "月距法"], ["p", "以“博尔达骑士月距法”测定经度，自1771年在“花神号”试验起，风行法国达数十年之久。该法相当精确，测定经度只需三十分钟以内；而1767年英国人内维尔·马斯基林的旧法，计算约需两小时。"], ["p", "其基本原理是测量月球与已知天体（太阳或特征星）之间的夹角；已知月球相对恒星的运行速度为每分钟三十三角秒。"], ["h", "海军楷模"], ["p", "博尔达身为航海家兼科学家，力主海员具备扎实科学素养：“是时候让海员不再把数理与物理科学视为对航海实践及其进步毫无用处。”1776年他率“罗盘号（La Boussole）”赴大西"], ["p", "洋执行水文与科学考察，随后两年参加埃斯坦将军在安的列斯与美洲的整场战役。之后研究瑟堡（Cherbourg）军港建设方案，任海军建筑督察、舰船工程师学校校长。他与杰出海军建筑师萨内一道，打造了路易十六时期的精良舰队，数年间优于英国海军。"]], "plateBlocks": [["p", "当时只认可两种定位方法：一靠航海钟表，二靠月距法。钟表航测（基准经线天文钟）用以检验钟表匠贝尔图与勒鲁瓦的成果。"], ["h", "航线与测算"], ["p", "冰岛、法罗、纽芬兰、加的斯、马德拉（Madère）、加那利、达喀尔、佛得角、马提尼克一带；用八分仪测量天体高度。"], ["p", "不论纬度高低，不论天气如何。图中为博尔达水文测角环，以及纬度、方位、高度、月距、时角、赤纬等天文要素图解。"], ["h", "寄语"], ["p", "是时候让海员不再把数理与物理科学视为对航海实践及其进步毫无用处。"]]}, {"id": "exp-16", "chapterId": "c18", "chapterLabel": "18世纪", "chapterDesc": "启蒙时代的环球科考与制图", "type": "spread", "num": 16, "badge": "16 / 44", "title": "伊夫·约瑟夫·德·凯尔盖朗（Kerguelen）-特马雷克（1772至1 774）", "fullTitle": "伊夫·约瑟夫·德·凯尔盖朗（Kerguelen）-特马雷克（1772至1 774）", "subtitle": "", "plateTitle": "凯尔盖朗（Kerguelen，1734至1797）", "image": "page_048_img_01.jpg", "imageTitle": "图版 16 · 凯尔盖朗（Kerguelen，1734至1797）", "blocks": [["h", "受命背景"], ["p", "已告知凯尔盖朗先生：大抵存在一块自南纬45°直至极点的广袤大陆。自法兰西岛出发，即驶往该地。"], ["p", "伊夫·约瑟夫1734年生于菲尼斯泰尔省特马雷克庄园，距坎佩尔数公里。他酷爱探险，坚信在非洲南端与澳大利亚（Australie）之间存在第六块大陆。一生颠沛，争议不断，时而受人景仰，时而遭人唾弃。经审判与军事法庭降级后，1795年由督政府重新接纳进海军。"], ["p", "1772年首航南方法兰西凯尔盖朗海军中尉受命指挥远征时年三十八岁。同乡副长圣阿卢尔（Saint-Alouarn）指挥小型帆装“大肚子号”，配一百二十人；凯尔盖朗自领帆装补给船“幸运号”，二百人。1772年1月16日自法兰西岛启航，驶向咆哮西风带狂暴难行的海域。"], ["p", "任务令：“若发现陆地，寻觅可避风停泊之处，登岸与居民交往，考察物产与商贸……当时谁也想象不到南极（Antarctique）的冰封景象。”"], ["p", "三周艰难航行，又穿越一片巨藻海域阻碍推进，终于发现陆地。“我们拿下它了，南方法兰西！”罗西利先生的小艇首次尝试登岸，风险极大，船沉了！布瓦盖讷海军中尉第二次尝试，顶着剧烈拍岸浪成功。占领仪式匆匆完成：王家旗帜在高地上迎风展开，卫队三呼“国王万岁”，齐射火枪。最后埋下一只装有官方文书与一枚埃居币的瓶子。但天气再度恶化，风雪、狂风与低云使能见度几乎为零。两船失散。凯尔盖朗与“大肚子号”分开，急于返航：船员已患坏血病，天气也使继续探险险象环生。"], ["p", "“大肚子号”则按原定航线驶向澳大利亚。"], ["p", "凯尔盖朗回国后备受礼遇，大肆渲染发现，获准组织再次远征。"], ["h", "第二次尝试"], ["p", "1773年春天组织新远征，这次从布雷斯特（Brest）出发。包括战舰“罗兰号”、罗斯诺韦先生指挥的护卫舰“飞鸟号（L'Oiseau）”，以及轻型护卫舰“海豚号（La Dauphine）”“。"], ["p", "罗兰号”为六十四炮战舰，长51.5米，船员407人；“飞鸟号”护卫舰配三十二炮。"], ["p", "5月26日启航，声势热烈：“这次航行是历次远征中最壮丽的。”船队八月底抵法兰西岛，10月17日再南下。12月14日舵手望见陆地，不幸“罗兰号”船员又患坏血病。"], ["h", "凯尔盖朗分出“飞鸟号”与“海豚号”"], ["p", "；数日后的1774年1月6日，罗斯诺韦趁天气尚好发现一处良港，罗什居德海军中尉由此在“飞鸟湾”正式重新占领该地，湾名纪念舰船……1月18日，凯尔盖朗与船员精疲力竭，决定驶往马达加斯加（Madagascar）：他始终未能踏上自己发现的土地！"], ["p", "这一次，探险家心力交瘁、彻底失望，宣称：“南方陆地似乎不提供任何资源，唯有海狼、企鹅和其他海鸟！”1776年库克（James Cook）锚泊飞鸟湾，找到罗什居德埋下的瓶子，尊重其发现；但他把这片陆地命名为“荒凉岛”。"]], "plateBlocks": [["p", "受命背景：大抵存在一块自南纬45°直至极点的广袤大陆，自法兰西岛出发即驶往该地。"], ["p", "第一次远征于1772年1月16日启航；第二次远征为“飞鸟号（L'Oiseau）”与“罗兰号”。"], ["h", "发现与占领"], ["p", "日，1772年2月13日，“大肚子”湾，天气恶劣，布瓦盖讷海军中尉办理占领手续。1774年1月6“飞鸟”湾风平浪静，罗什居德海军中尉重新占领。将士高呼“国王万岁”。"], ["p", "另有“幸运号”“大肚子号”随行。记载：“这次航行是历次远征中最壮丽的……”“我们拿下它了，南方法兰西！”"], ["h", "遗憾"], ["p", "而凯尔盖朗终未能踏上自己发现的土地。"]]}, {"id": "exp-17", "chapterId": "c18", "chapterLabel": "18世纪", "chapterDesc": "启蒙时代的环球科考与制图", "type": "spread", "num": 17, "badge": "17 / 44", "title": "路易·阿莱诺·德·圣阿卢尔", "fullTitle": "路易·阿莱诺·德·圣阿卢尔（Saint-Alouarn） ·“大肚子号”舰长", "subtitle": "Saint-Alouarn", "plateTitle": "路易·德·圣阿卢尔（Louis de Saint-Alouarn，1738至1772），“大肚子号”舰长", "image": "page_050_img_01.jpg", "imageTitle": "图版 17 · 路易·德·圣阿卢尔（Louis de Saint-Alouarn，1738至1772），“大肚子号”舰长", "blocks": [["h", "凯尔盖朗（Kerguelen）的挚友"], ["p", "凯尔盖朗探险队三位主要军官有一个共同点：年轻，且多为亲朋故旧，家住比古登地区坎佩尔一带。这些家族世代为王家海军输送水手，惯于在布列塔尼沿岸的险恶水域航行；冬季风暴肆虐，正是锤炼咆哮西风带航海本领的好学校。"], ["p", "路易·德·圣阿卢尔海军中尉曾在纵帆船——海军首所驾驶术学校——辅佐凯尔盖朗，负责在艰险航道培养优秀航海家。1771年凯尔盖朗邀他为伴，共探南方陆地。圣阿卢尔挑选自己的表亲布瓦盖讷海军中尉任副长。"], ["h", "凯尔盖朗失散"], ["p", "“大肚子号”帆装补给船占领“南方法兰西”后，乘“幸运号”的凯尔盖朗仍杳无踪迹……或许急于回报发现。可凯尔盖朗先生究竟去了哪里？原来他因对船舰尤其是桅杆的牢固性失去信心，已折返驶向法兰西岛。路易连续数日数夜打灯光、鸣火炮示警，全无回应。恶劣天气重来，风雪、冰雹、风暴交加……转向新荷兰（澳大利亚（Australie））圣阿卢尔决定独自继续原定赴新荷兰的任务。横渡印度洋南部长途航行后，在新荷兰西南端卢因角望见陆地。"], ["p", "1772年3月30日，在海豹湾——今鲨鱼湾——由蒙戈·德·拉海海军中尉主持仪式，占领澳大利亚领土。为见证占领而埋下的瓶子，1998年由圣阿卢尔一位极为执着的后人发现。这位后人在一部装帧精美、插图绝伦的著作中追溯了考察经过，详尽再现了“大肚子号”的船上生活。这艘十六炮、长三十六米的船，因这位醉心先祖功业的后人之笔而重获生命。"], ["h", "勘察新荷兰"], ["p", "圣阿卢尔系统测绘澳大利亚西海岸的全部岸标与海岸线。他是勘察这片海岸的第一人，海岸既荒凉又充满潜力。罗西利海军中尉主持水文测绘。法国探险家所起的许多地名，至今仍用于澳大利亚西海岸：浅滩角、苍鹭半岛、海龟湾……遗憾的是，法国始终无意在澳大利亚探险与殖民；距离似乎过远，航行过于冒险，气候有时被探险家描述得过于恶劣。"], ["h", "归途"], ["p", "圣阿卢尔在帝汶（Timor）岛停靠，供病人休整并补给——这是法国人首次在此登岸！出乎意料：这里妇女劳作，男子休息或炫耀身姿，头插羽毛，手持标枪或弓箭。帝汶人经葡萄牙人传教，村村可见教堂。稍后遇到的望加锡人则是海盗，靠掳掠人口卖为奴隶为生。"], ["p", "在巴达维亚停靠时，罗西利描述商贸繁忙：港内锚泊二十二艘大船，其中十七艘荷兰、三艘葡萄牙、两艘英国，另有大批中国小船，正是这一地区商贸往来的真实写照。"]], "plateBlocks": [["p", "1772年2月13日，迹。众人疑惑：凯尔盖朗先生究竟身在何处？"], ["p", "“大肚子号”占领“南方法兰西”后，乘“幸运号”的凯尔盖朗仍杳无踪航线与后续地图标注：赤道、班达、帝汶（Timor）、法兰西岛、海豹湾、卢因角、凯尔盖朗。他驶向法兰西岛，无疑急于回报自己的发现。1772年5月3日至7月1日，在帝汶停靠，供病人休整与补给。"], ["p", "圣阿卢尔决定独自继续原定赴新荷兰的任务。1772年3月30日，蒙戈·德·拉海海军中尉在海豹湾完成占领。当年埋下的瓶中文书，于1998年被发现。"]]}, {"id": "exp-18", "chapterId": "c18", "chapterLabel": "18世纪", "chapterDesc": "启蒙时代的环球科考与制图", "type": "spread", "num": 18, "badge": "18 / 44", "title": "达普雷·德·曼内维莱特（J.B. d’Après de Mannevillette）·《东方海王星》的创制者", "fullTitle": "达普雷·德·曼内维莱特（J.B. d’Après de Mannevillette）·《东方海王星》的创制者", "subtitle": "", "plateTitle": "J.B. 达普雷·德·曼内维莱特（d’Après de Mannevillette，1707至1780）与东印度（Indes）公司", "image": "page_053_img_01.jpg", "imageTitle": "图版 18 · J.B. 达普雷·德·曼内维莱特（d’Après de Mannevillette，1707至1780）与东印度（Indes）公司", "blocks": [["h", "随父亲从军"], ["p", "让-巴蒂斯特·达普雷·德·曼内维莱特1707年2月11日生于勒阿弗尔（Le Havre）。六岁丧母，寄情读书，酷爱数学。1719年十二岁时，他坚持要随受命指挥“坚固号”的父亲出海，任荣誉旗官。"], ["p", "“坚固号”是新成立的东印度（Indes）公司驶往本地治里（Pondichéry）与孟加拉的第一艘船。初次航海令他着迷，此后交替读书与出海，往来于非洲、安的列斯、加那利（Canaries）外海，1726年成为东印度公司军官。"], ["h", "痴迷航海地图"], ["p", "1733年起，他搜集与印度洋（Indien）相关的海图、平面图、考察记与航海指南。"], ["p", "1736途经好望角时，他购得并试用新的天体高度测量仪器——英国象限仪，又称哈雷八分仪，即今日六分仪的前身。"], ["p", "1750年，他指挥“光荣号”，受命测定好望角、毛里求斯（Maurice）与留尼汪岛的精确位置。曼内维莱特率先用月球测算经度，采用拉卡伊神父制定的月距计算法，并大幅改进这一复杂流程。该经度测量法一直沿用到19世纪中叶。"], ["h", "《东方海王星》出版"], ["p", "曼内维莱特最负盛名者，是与一部印度洋航海图集《东方海王星》联系在一起。图集还收录了适用于索马里海岸至孟加拉间航船的航海指南。让-巴蒂斯特的抱负是提供最先进的航海辅助工具，并依据船长、水文家、天文学家的新发现不断更新。"], ["p", "这一抱负从何而来？原来二十六岁时，他登上特雷迪亚克先生指挥的“加拉忒亚号”，取道莫桑比克（Mozambique）海峡——分隔马达加斯加（Madagascar）与非洲的海峡——驶往印度。"], ["p", "特雷迪亚克错过季风，无法抵达印度东岸的本地治里商馆，只得在西岸长时间越冬等待风季。航海者对依风择路所知不足，促使曼内维莱特钻研解决这些问题。他抓住一切机会搜罗相关资料，积累学识。"], ["p", "曼内维莱特的海图在18乃至19世纪奉为权威：拉佩鲁兹（La Pérouse）、布干维尔（Bougainville）、登特雷卡斯托（D'Entrecasteaux）、博丹（Nicolas Baudin）都曾使用。图集按季风推荐最快航线。"], ["p", "《东方海王星》成为国际经典。献给国王的初版于1745年问世。"], ["h", "洛里昂（Lorient）海图总监"], ["p", "东印度公司1770年瓦解。曼内维莱特是享誉国际的水文学家与制图家，三十年辛劳缜密的工作得到公认，被任命为洛里昂港海图总监。他完成了印度洋与中国（Chine）海海流、风况的首批完整研究，纠正大量错误海图——偏差有时竟近五百公里——为欧洲所有航海家立下卓著功绩。同等航程下，他通往印度商馆的新航线缩短近六至八周航行时间。一位英国人在他身后致敬：“达普雷先生绝非寻常易得之人。在他所攻研的领域，鲜有人能像他那样造诣深厚。水文测绘之业，从无一人可与比肩。”"]], "plateBlocks": [["h", "十二岁登上父亲指挥的“坚固号”"], ["p", "。乘七艘船航遍印度洋与中国海后，他指挥“光荣号”与“十三行省号”。"], ["p", "因地图与水文测绘成果，他出版《东方海王星》图集，含六十四幅海图及航海指南，并推荐顺应季风的最快航线。"], ["h", "图中地图"], ["p", "印度斯坦、暹罗、马埃、本地治里、婆罗洲、巽他群岛、莫桑比克、马达加斯加、波旁岛、法兰西岛。1775年呈献国王的东方大洋简图。"]]}, {"id": "exp-19", "chapterId": "c18", "chapterLabel": "18世纪", "chapterDesc": "启蒙时代的环球科考与制图", "type": "spread", "num": 19, "badge": "19 / 44", "title": "让-弗朗索瓦·德·加拉普·德·拉佩鲁兹", "fullTitle": "让-弗朗索瓦·德·加拉普·德·拉佩鲁兹（La Pérouse）", "subtitle": "La Pérouse", "plateTitle": "J.F. 加拉普·德·拉佩鲁兹（La Pérouse，1741至1788），“罗盘号（La Boussole）”与“星盘号（L’Astrolabe）”远征", "image": "page_056_img_01.jpg", "imageTitle": "图版 19 · J.F. 加拉普·德·拉佩鲁兹（La Pérouse，1741至1788），“罗盘号（La Boussole）”与“星盘号（L’Astrolabe）”远征", "blocks": [["p", "拉佩鲁兹1741年生于阿尔比附近。1756年入王家海军卫队。次年即在杜沙福麾下赴加拿大（Canada）作战。十八岁在卡迪诺群岛负伤被俘。获释后参加纽芬兰圣约翰远征，保卫法国渔场。1772年任海军旗官，初识印度洋（Indien）。他指挥补给船“塞讷号”，自法兰西岛（Île de France）出发，在印度海岸展开两次为期十个月的战役，参与保卫马埃（Mahé de La Bourdonnais），击溃马拉塔海盗。归国后继续指挥作战，屡建战功、屡获战利品，后投入美洲战争，在萨凡纳外海俘获英国护卫舰“阿里尔号”。他随情境展现为老练航海家、战士、科学家与明达宽厚的谈判家，堪称海军学校学生的绝佳楷模……路易十六的委任拉佩鲁兹以干练与外交手腕受赏识，路易十六亲自委以太平洋（Pacifique）探险重任，兼具政治、商贸、科学与地理目标。他悉心筹备航程，征询一流学者意见。所选船体坚固、货舱适配运输，临阵冠以护卫舰之名。"], ["p", "拉佩鲁兹指挥远征；友人弗勒里奥·德·朗格尔精通数学与天文，统领“星盘号（L'Astrolabe）”。每船船员约百人，另有十五位知名学者随行。"], ["h", "横渡太平洋的发现之旅"], ["p", "1785年8月1日，“罗盘号（La Boussole）”与“星盘号”离开布雷斯特（Brest）驶往巴西（Brésil）。绕过合恩角（Cap Horn）后在智利（Chili）停靠，1786年4月抵复活节岛，科学家测绘石像。继续经夏威夷（Hawaï）群岛——5月29日抵莫伊岛——再到阿拉斯加，6月23日勘识圣埃利山。拉佩鲁兹为一处深湾命名法兰西港，那里水文测绘险象环生，二十一名水手溺亡。两船完成了自阿拉斯加北部至加利福尼亚南部（蒙特雷）的海图。"], ["p", "所携航海钟表与六分仪提供了前所未有的定位记录，得以订正旧图、绘制新图。"], ["p", "1787年1月抵澳门，停留一月考察中国商贸，继而横渡前往文化繁盛的菲律宾（Philippines）。随后北上：他是首位沿朝鲜海岸航行、识认日本（Japon）西端并测绘鞑靼海峡的欧洲航海家。他勘定萨哈林岛西岸；2006年5月起，泊边镇在“牧月号”护卫舰在场时立碑，纪念此次到访及当地赋予此事的意义。1787年4月25日，他发现了今日以其命名、分隔萨哈林与北海道的海峡。"], ["p", "堪察加之行使拉佩鲁兹欣喜。两舰1787年9月7日驶入彼得罗巴甫洛夫斯克湾，他认为此地适宜营建大型海军基地。巴特勒米·德·莱赛普（二十岁）取道西伯利亚返法，带回舰长的航海日志。"], ["p", "长途航行后，两船1787年12月抵萨摩亚（Samoa）。不幸，弗勒里奥·德·朗格尔及十一名水手在一处海湾取水劳役时殒命，该地今名屠杀湾。"], ["h", "走向悲剧结局"], ["p", "随后勘察汤加（Tonga）群岛与新荷兰（Hollande）：1788年1月26日锚泊植物学湾，紧邻未来的悉尼（Sydney）港。3月10日拉佩鲁兹离开澳大利亚（Australie），走向宿命。两船命运长期成谜，现已查明；但瓦尼科罗（Vanikoro）海难的幸存者后来下落如何？"]], "plateBlocks": [["p", "贝尔图钟表终于使人得以精确测定经度。航线经过圣保罗岛、法兰西港、蒙特雷、澳门、内克岛、桑威奇、努伊岛、甲米地等地。"], ["h", "遇难与记述"], ["p", "港内入口处二十一名英勇水手殒命：“无论诸君是谁，请与我们一同挥泪。”弗勒里奥·"], ["p", "德·朗格尔及十一名水手在图图伊拉遇害；船队抵植物学湾。另经复活节岛、智利康塞普西翁。"], ["p", "记载：“万物皆令我们心生难以言喻的陶醉。"], ["p", "十年。我亲眼目睹这些被描绘得如此良善之民的不公与野蛮。”“哲学家围在炉火边著书，而我已漂泊三”"], ["h", "结局"], ["p", "1788年6月前后，船队在瓦尼科罗（Vanikoro）一带终结。"]]}, {"id": "exp-20", "chapterId": "c18", "chapterLabel": "18世纪", "chapterDesc": "启蒙时代的环球科考与制图", "type": "spread", "num": 20, "badge": "20 / 44", "title": "约瑟夫·安托万·德·登特雷卡斯托", "fullTitle": "约瑟夫·安托万·德·登特雷卡斯托（D'Entrecasteaux）", "subtitle": "D'Entrecasteaux", "plateTitle": "J.A. 布吕尼·德·登特雷卡斯托（J.A. Bruny d’Entrecasteau x，1737至1793），寻觅拉佩鲁兹（1791至1794）", "image": "page_059_img_01.jpg", "imageTitle": "图版 20 · J.A. 布吕尼·德·登特雷卡斯托（J.A. Bruny d’Entrecasteau x，1737至1793），寻觅拉佩鲁兹（1791至1794）", "blocks": [["h", "寻觅拉佩鲁兹（La Pérouse）"], ["p", "拉佩鲁兹预定归期过去两年后，政治当局——正值革命风潮最烈之时——才终于决定查问其船队命运。国王亲自挑选一位久经海阵、航遍全球的航海家，即1787年任法兰西岛与波旁岛（Bourbon）总督者。此外，登特雷卡斯托曾积极参与拉佩鲁兹远征的筹备。"], ["p", "两艘补给船命名为“探索号”与“希望号（L'Espérance）”，1791年9月28日离开布雷斯特（Brest）。两船航海性能欠佳，贯穿任务始终是个障碍。任务既为寻觅可能的幸存者，也为继续既有探险。为此，拉比拉迪耶（Labillardière）、博唐-博普雷等众多杰出科学家随行；所派军官都是熟悉太平洋（Pacifique）的老练海员。1792年1月17日抵好望角，荷兰人热情接待。取道印度（Indes）洋（Indien）南部，3月28日望见阿姆斯特丹（Amsterdam）岛，抵达澳大利亚（Australie）南部。"], ["p", "新喀里多尼亚（Nouvelle-Calédonie）勘察1792年5月16日至28日勘察范迪门地：为纪念所作水文测绘，该岛东南海岸今名登特雷卡斯托海峡。继而勘察从未测绘、暗礁险滩无数的新喀里多尼亚西海岸。因风向不利、补给船航速迟缓，无法返回澳大利亚南部，海军上将决定北上，经新不列颠（Nouvelle-Bretagne）、新爱尔兰（Nouvelle-Irlande）、新几内亚（Nouvelle-Guinée），最后停靠摩鹿加（Moluques）荷兰首府安汶，供船员休整、病患医治。"], ["h", "驶向澳大利亚南部"], ["p", "休整月余，1792年10月13日出发，驶向澳大利亚西海岸，精确勘定海岸线。水文测绘与博物学家考察，又在塔斯马尼亚（Tasmanie）南海岸集中进行了一个月。"], ["p", "当地土著被认为友善温和。两船1793年2月1日再穿登特雷卡斯托海峡，驶向新西兰（Nouvelle-Zélande）北部，2月27日抵达。"], ["h", "汤加（Tonga）群岛停靠"], ["p", "两舰离开布雷斯特已十七个月。海军上将认为应在大洋洲最美的群岛停靠——这也是船员梦寐想见之地。人人仍盼探得拉佩鲁兹船队的消息，闻知其曾经过这些岛屿。海员与土著关系总体良好，唯有汤加塔布反叛者挑起一场骚乱。"], ["h", "功败垂成"], ["p", "新喀里多尼亚东岸调查一无所获。两船在瓦尼科罗（Vanikoro）外海的圣克鲁瓦停靠，相距仅四十海里。有水手注意到当地居民持有欧洲物品，但无法确认与拉佩鲁兹船只有关。"], ["p", "两船继续前行，6月11日抵所罗门群岛与路易西亚德群岛——此前分别由叙尔维尔（Surville）与布干维尔（Bougainville）发现。变故骤至：1793年7月20日，登特雷卡斯托海军上将在新几内亚外海阿诺纳雷特群岛病逝。补给不足与疾病摧垮了他的坚毅。接替他的奥里博指挥官，亦在返航摩鹿加停靠时病故。"], ["p", "虽接连折损，此次任务的科学成果仍是航海史上最卓著的之一。"]], "plateBlocks": [["p", "率“探索号”与“希望号（L'Espérance）”（于翁·德·凯尔马德克（Kermadec）舰长）出航。1792年5月发现登特雷卡斯托海峡；1793年5月5日在巴拉德，观测站四周被圈出一道“禁忌”界线。"], ["h", "寻觅瓦尼科罗（Vanikoro）"], ["p", "1793年5月19日，航行于圣克鲁瓦群岛间，远处浮现一岛，“我们将命名它为探索岛”则即瓦尼科罗——命运的讽刺。，实"], ["p", "航线标注：布罗岛、安汶、卡特雷港、圣克鲁瓦、汤加、新喀里多尼亚、布鲁尼岛、登特雷卡斯托礁、博普雷岛、希望湾、探索湾；水文由博唐-博普雷测绘。"]]}, {"id": "exp-21", "chapterId": "c19", "chapterLabel": "19世纪", "chapterDesc": "极地、大河与远洋科学远征", "type": "spread", "num": 21, "badge": "21 / 44", "title": "路易·德·弗雷西内", "fullTitle": "路易·德·弗雷西内（Freycinet）", "subtitle": "Freycinet", "plateTitle": "路易-克洛德·德·弗雷西内（Louis-Claude de Freycinet，1779至1842），“乌拉妮号”上（1817至1820）", "image": "page_061_img_01.jpg", "imageTitle": "图版 21 · 路易-克洛德·德·弗雷西内（Louis-Claude de Freycinet，1779至1842），“乌拉妮号”上（1817至1820）", "blocks": [["h", "向往澳大利亚（Australie）"], ["p", "路易·德·弗雷西内生于1779年，正值路易十六热衷探险游历之际：布干维尔（Bougainville）归国已十年，六年后拉佩鲁兹（La Pérouse）将踏上悲剧航程。后来海军旗官弗雷西内有幸参与尼古拉·博丹（Nicolas Baudin）的航行，1811年撰写考察记，并在巴黎（Paris）结识当时最杰出的学者，为下一次航行定向。澳大利亚西海岸勘察尚未完成，促使他1811年即提议在该区再组水文考察队。"], ["h", "复辟时代谨慎启动科学考察"], ["p", "他终获路易十八批准，此举标志复辟时代科学考察的重启。鉴于博丹一行文武不和的教训，他亲自遴选一百五十名船员，只保留文化修养高、品性端正的海军人员。后来多位崭露头角：迪佩雷（Duperrey）、贝拉尔两位海军中尉，库瓦（Quoy）与盖马尔两位“军医”博物学家。"], ["p", "筹备极其周密详尽。出发前，舰长向军官列明考察领域：通史与地理、民族志、地质、水文……以启蒙时代精神做百科式采集。"], ["p", "考察队唯一舰船“乌拉妮号”1817年9月自土伦（Toulon）启航。启航前一晚，舰长二十三岁的妻子罗斯秘密登船。她的航行记述幸运留存，是极具价值的信息宝库。罗斯性情和善，在船上维系了良好的融洽氛围。"], ["h", "漫长而收获丰厚的远征"], ["p", "原定十八个月，航程却历时三年，1820年12月才返回！“乌拉妮号”横渡大西洋（Atlantique），停靠巴西（Brésil），再抵好望角。"], ["p", "1818年8月继续横渡印度洋（Indien）。9月重测澳大利亚西海岸水文，10月启航赴帝汶（Timor）。荷兰人接待友善，使饱受疾病折磨的船员得以康复。11月驶往摩鹿加（Moluques）：途中借机与土著船只交往收集情报，舰长通马来语……随后抵当时属西班牙的加罗林群岛，8月到夏威夷（Hawaï）。此后弗雷西内直航悉尼（Sydney），1818年11至12月修船。博物学家乘机在蓝山采集植物，有精彩发现。途中发现一座岛，命名罗斯岛。"], ["h", "马尔维纳斯遇险"], ["p", "“乌拉妮号”继续前行，弗雷西内取道合恩角，再赴马尔维纳斯。不幸该岛海图粗疏，一场风暴中船触礁破裂。所幸船员抢救出大部分标本与考察资料。数周后一艘美国捕鲸船援救考察队，驶往巴西，舰长在当地购船返法。1820年12月抵勒阿弗尔（Le Havre）。"], ["h", "成果综述"], ["p", "任务科学成果卓著，尤以地球物理——全球地磁发现——与气象学为甚，船员记录堪称该学科先驱。博物学领域同样惊人：数十种鸟类、蛇类、鱼类首次命名；采集并描述三千种未知植物。科学院评定其成果“卓越”。民族志研究终结了“高贵野蛮人”神话：与数十个族群的交往显示，他们饱受疾病、贫困乃至精神困苦的煎熬。"]], "plateBlocks": [["p", "考察宗旨：地球物理学将是此次工作的重点。1818年9月12日至27日，在遍布叠层石的海豹湾，面对凶悍土著建起观测站，如每次停靠那样测量重力与地磁。"], ["h", "航线与见闻"], ["p", "1818年11月17日抵帝汶（Timor）帝力；秘密随行的罗斯·德·弗雷西内受到葡萄牙总督盛情接待。1819年8月8日至9月8日抵桑威奇群岛（夏威夷）。"], ["p", "地图标注：马里亚纳、关岛、怀格乌、帝力、帝汶、鲨鱼湾、悉尼（Sydney）、萨摩亚、斐济、罗斯岛。这座无名岛被命名为“罗斯岛”。军医主任库瓦研究海员思乡症。"]]}, {"id": "exp-22", "chapterId": "c19", "chapterLabel": "19世纪", "chapterDesc": "极地、大河与远洋科学远征", "type": "spread", "num": 22, "badge": "22 / 44", "title": "路易·伊西多尔·迪佩雷", "fullTitle": "路易·伊西多尔·迪佩雷（Duperrey）", "subtitle": "Duperrey", "plateTitle": "路易-伊西多尔·迪佩雷（Louis-Isidore Duperrey，1786至1865），“贝壳号（La Coquille）”舰长", "image": "page_063_img_01.jpg", "imageTitle": "图版 22 · 路易-伊西多尔·迪佩雷（Louis-Isidore Duperrey，1786至1865），“贝壳号（La Coquille）”舰长", "blocks": [["p", "路易·迪佩雷七岁入海军学徒，很快精通航海业务，成为水文地理学家与地磁专家，酷爱科学研究。"], ["p", "任“乌拉妮号”副舰长时，虽亲历马尔维纳斯沉船，他仍对弗雷西内（Freycinet）的考察兴致盎然，遂冒昧向海军部长克莱蒙-托内尔侯爵提出科学考察计划。计划包装成低耗资方案，在1821年财力拮据之际是有力说辞；为压缩开支只配一艘船，终获批准。"], ["p", "“贝壳号（La Coquille）”迪佩雷中尉选定一艘380吨运输船，改装为轻巡航舰，货舱宽敞，可装载博物学家的采集品。副舰长是舰长老友迪蒙·迪尔维尔（Dumont d'Urville）中尉，凭学识负责植物学与民族志。船员与科学家经精心遴选，全程融洽热忱；水文地理学家洛坦、地磁专家布洛斯维尔等学者同行。"], ["h", "三年航程无事故、无病患"], ["p", "贝壳号1822年8月11日离土伦（Toulon），依次经加那利（Canaries）、巴西（Brésil）、马尔维纳斯，穿越合恩角（Cap Horn）时订正海图，造访智利（Chili）、秘鲁（Pérou）海岸。1823年2月2日在利马补给，仅休整四日。随后横渡太平洋（Pacifique），4月停靠土阿莫土，5月3至22日抵期盼已久的塔希提。自布干维尔（Bougainville）到访近五十年，再无法国人踏足。科学工作细致完成，5月25日瞭望望见博拉博拉巍峨山峰。勒热纳绘图，博物学家、民族志学者与水文地理学家尽兴工作两周。"], ["h", "太平洋考察路线"], ["p", "迪佩雷驶往新爱尔兰岛，在普拉兰港停靠十日——港名由布干维尔所起。植被繁茂，热带气候孕育华美动植物。反差在于，这片天堂里土著难抗病疾，如麻风与热病：“他们文明极原始，赤身裸体，只识长矛与棍棒。”船员继续测绘新几内亚（Nouvelle-Guinée）、新爱尔兰与"], ["p", "新不列颠（Nouvelle-Bretagne）之间星罗棋布的岛屿。"], ["p", "迪佩雷如博丹（Nicolas Baudin）那般绕澳大利亚（Australie）西海岸，抵悉尼（Sydney），英总督盛情款待。贝壳号驶往新西兰（Nouvelle-Zélande），1824年4月3至17日开展考察。"], ["p", "此次毛利人态度和平，与马里翁-迪弗雷纳、叙尔维尔（Surville）遭遇的变故不同，虽仍保有食人与好战习俗；基督教传教团尚未产生积极影响。"], ["h", "期待中的归国"], ["p", "6月5至15日在加罗林群岛的乌阿兰补给休整。返程走成熟航线：新几内亚、爪哇，1824年10月2日抵毛里求斯（Maurice）。绕行非洲照例停靠圣赫勒拿与阿森松。"], ["p", "轻巡航舰1825年3月24日返马赛，航程两万五千海里，无重大事故。此次收获包括五十三幅新地图、一千九百种动物、三千种植物！迪佩雷后来当选科学院院士并任院长，科学著作丰硕，七卷航行记引人入胜。"]], "plateBlocks": [["p", "1822至1825年：三十一个月，无人员损失、无船损、无病患。"], ["p", "1823年5月25日至6月9日在博拉博拉岛；1824年6月5日至15日在乌阿兰岛。"], ["h", "航线与科学成果"], ["p", "地图标注：乌阿兰、怀格乌、加罗林、新爱尔兰、安汶、爪哇、新荷兰、悉尼、博拉博拉、塔希提（Tahiti）。"], ["p", "科学成果：五十三幅海图；一千九百种地质标本；三千种植物标本。"]]}, {"id": "exp-23", "chapterId": "c19", "chapterLabel": "19世纪", "chapterDesc": "极地、大河与远洋科学远征", "type": "spread", "num": 23, "badge": "23 / 44", "title": "儒勒·塞巴斯蒂安·迪蒙·迪尔维尔", "fullTitle": "儒勒·塞巴斯蒂安·迪蒙·迪尔维尔（Dumont d'Urville）", "subtitle": "Dumont d'Urville", "plateTitle": "J.S. 迪蒙·迪尔维尔（J.S. Dumont d’Urville，1790至1842）1826至1829年，", "image": "page_065_img_01.jpg", "imageTitle": "图版 23 · J.S. 迪蒙·迪尔维尔（J.S. Dumont d’Urville，1790至1842）1826至1829年，", "blocks": [["p", "儒勒·塞巴斯蒂安1790年生于动荡年代。其父为迪尔维尔领地领主，侥幸躲过断头台，1796年病逝。儒勒天资好学，酷爱植物学与自然科学，1807年入海军学校。"], ["p", "分到“亚马逊号”护卫舰，该舰被英军封锁在勒阿弗尔（Le Havre）；他在舰上学习希伯来语、德语、英语、物理。调驻土伦（Toulon）后，携普罗旺斯植物志论文报考文理学院，后派往“谢弗雷特号”，在希腊外海做水文测绘。"], ["p", "在米洛斯岛停泊时，迪尔维尔得知农人发现一尊维纳斯雕像，遂说服法国大使购下这件杰作，由谢弗雷特号运回卢浮宫。1822至1825年，他任迪佩雷（Duperrey）副手随贝壳号（La Coquille）环球航行，带回三千份植物标本与近一万一千件昆虫标本，多数为未知种类。"], ["h", "追随拉佩鲁兹（La Pérouse）足迹"], ["p", "“我们会比登特雷卡斯托（D'Entrecasteaux）更幸运吗？”三十六岁时他出任星盘号（L'Astrolabe）舰长——即原贝壳号，船名由他请求更改。星盘号顺利沿拉佩鲁兹航线，1828年2月21日抵瓦尼科罗（Vanikoro）。"], ["p", "他先在新喀里多尼亚（Nouvelle-Calédonie）、斐济、汤加（Tonga）之间寻访，后在澳大利亚（Australie）听闻英国船长在此发现遗迹，遂前往，停泊至3月17日开展搜寻与海湾勘察。他争取土著协助印证证词、定位沉船，小艇打捞起锚、火炮、小炮与瓷器。"], ["p", "“拉佩鲁兹遇难一事可视为已证实、无可争辩。”"], ["p", "1828年3月14日，迪尔维尔为伟大航海家及其同伴建起衣冠冢；3月16日因土著态度转危启程离港。归国后出版《环球风景画游记》，大获成功。"], ["h", "第二次环球航行：南方大陆考察"], ["p", "星盘号已多次环球验证实力，此次由同型轻巡航舰“热情号”伴随，1837年9月至1840年完成非凡航程；热情号由好友雅基诺指挥。两舰穿越麦哲伦（Magellan）海峡，直下南方，考察南方大陆，尤其是南设得兰群岛，在冰间抢风航行。"], ["p", "“这些被巍峨峰峦冠顶的陆地，覆盖万年冰雪。那片高耸大陆，我命名为路易-菲利普地，以纪念最先提出奔赴南极构想的国王。”南极绕行后，两舰驶往甘比尔群岛与马克萨斯群岛，勘察众多岛屿，随后在塔斯马尼亚（Tasmanie）停靠，救治大批坏血病患者。"], ["p", "1840年1月，迪尔维尔南下望见一片陆地，命名为阿德利地（Terre Adélie）：“我称这片土地为阿德利地，以永存我挚爱的伴侣之名。”"], ["p", "其发现与资料质量足以使他1841年荣获地理学会金质奖章。他既是娴熟海员，更是杰出学者。1842年在默东线铁路事故中，与妻子一同罹难，结局悲惨。"]], "plateBlocks": [["p", "“星盘号（L'Astrolabe）”（原“贝壳号（La Coquille）”）追随拉佩鲁兹的航迹。1828年2月21日至3月7日在瓦尼科罗（Vanikoro），采用马内瓦伊木；3月3日小艇打捞起锚、一门炮、臼炮与瓷器。"], ["p", "疑问：“我们会比登特雷卡斯托更幸运吗？”结论：拉佩鲁兹遇难一事可视为已获证实。"], ["p", "2005年5月，“雅克·卡蒂埃号”修复了1828年3月14日落成的纪念碑。"], ["h", "南极探险"], ["p", "“星盘号”与“泽莱号”在浮冰间逆风航行。1838年3月：“对这片大陆，我命名为路易-菲利普地，以颂扬国王之名。”1840年1月：“我命名这片土地为阿黛利，以永志我挚爱伴侣的纪念。”"]]}, {"id": "exp-24", "chapterId": "c19", "chapterLabel": "19世纪", "chapterDesc": "极地、大河与远洋科学远征", "type": "spread", "num": 24, "badge": "24 / 44", "title": "西里尔·拉普拉斯", "fullTitle": "西里尔·拉普拉斯（Laplace）", "subtitle": "Laplace", "plateTitle": "西里尔·拉普拉斯（Laplace，1793至1875），“幸运号”舰长（1829至1832）", "image": "page_068_img_01.jpg", "imageTitle": "图版 24 · 西里尔·拉普拉斯（Laplace，1793至1875），“幸运号”舰长（1829至1832）", "blocks": [["p", "西里尔1793年生于海上，在圣多明各（Saint-Domingue）外海；其时白人躲避奴隶制解放时发生的屠杀。十六岁登“阿斯特蕾号”护卫舰当见习水手，参与印度洋（Indien）行动，俘获英舰“非洲人号”。"], ["p", "此后历任纽芬兰（Terre-Neuve）、安的列斯、塞内加尔，最终北非摩洛哥（Maroc）、突尼斯。拉普拉斯一生职业操守极强，尤其重视人际相处质量；他关切船员福祉、成长与满意度，举止堪称典范。"], ["h", "赴华之行"], ["p", "1828年升任护卫舰舰长，1829年5月受命指挥坚固的“宠儿号”轻巡航舰，执行水文与政治商业考察，优先探明中国（Chine）海域。1829年12月29日离土伦（Toulon），舰上有优秀少尉埃德蒙·帕里斯——未来的历史学家、考古学家、水文地理学家与才华画家，专研异域舰船。"], ["p", "1830年1月19日抵戈雷岛，随后绕过好望角，停靠波旁岛（Bourbon）。5月1日在塞舌尔（Seychelles）订正海图与水文记录。8月14日过马六甲海峡，所见令他惊叹不已，尤其新加坡——商业繁盛，彼时已聚集大批马来海盗！"], ["p", "历经恶劣海况抵马尼拉港；更糟的是菲律宾人强烈反法。"], ["h", "中国印象"], ["p", "任务核心展开。拉普拉斯探查交趾支那（Cochinchine）与东京（Tonkin）沿岸，法国人此前知之甚少。1830年11月21日抵澳门。他从与乡绅的交谈中得知，法国商船行径不佳，惯于贩卖廉价杂货，因货品低劣遭同业贬损。"], ["p", "11月30日在广州，他宣称：“万事俱备，中国人必将成就伟大民族。”他斡旋得法，为法国商人争取到最惠国待遇。12月18日抵海南，继而出航岘港与顺化。拉普拉斯1830年12月至1831年3月留驻该海域，立志建立外交联系。"], ["h", "纳土纳群岛考察"], ["p", "随后探查婆罗洲西北的纳土纳群岛，尚属首次！继而在印度尼西亚停靠，荷兰人态度冷淡，对法国觊觎其殖民地商业利益颇为不满。7月11日抵霍巴特（Hobart），1831年8、9月在悉尼（Sydney）港修理补给。"], ["p", "拉普拉斯惊讶于太平洋（Pacifique）岛屿风俗的凶悍与食人者之多。他着力展示国旗，以震慑针对法国商贸的袭击。"], ["h", "值得称道的成果"], ["p", "1832年4月21日返土伦，带回大量科学、商业与政治情报。此次考察公认出色，当局遂任命他率“阿耳忒弥斯号（L'Artémise）”护卫舰再作环球航行，航线大致相近，舰员四百五十人，帕里斯中尉随行。"], ["p", "1837至1840年任务同样大获成功，与塔希提（Tahiti）及夏威夷（Hawaï）群岛君主缔结条约。拉普拉斯1855年在布雷斯特（Brest）以海军省长职务退役，后当选地理学会会长。"]], "plateBlocks": [["p", "任务：测绘未知地区水文，升起旗帜以护卫法国商贸。"], ["h", "航线与停靠"], ["p", "1830年5月在塞舌尔（Seychelles）水文测绘；6月抵本地治里（Pondichéry），7月抵雅纳翁；帕里斯海军中尉研究并绘制异域船只。1830年12月至1831年3月在土伦（岘港）重建外交联系；1831年3月勘察纳土纳；8至9月抵悉尼（Sydney）。"], ["p", "地图标注：雅纳翁、本地治里、土伦、纳土纳、赤道、塞舌尔、悉尼。"]]}, {"id": "exp-25", "chapterId": "c19", "chapterLabel": "19世纪", "chapterDesc": "极地、大河与远洋科学远征", "type": "spread", "num": 25, "badge": "25 / 44", "title": "阿贝尔-奥贝尔·迪佩蒂-图阿尔", "fullTitle": "阿贝尔-奥贝尔·迪佩蒂-图阿尔（Dupetit-Thouars）", "subtitle": "Dupetit-Thouars", "plateTitle": "阿贝尔-奥贝尔·迪佩蒂-图阿尔（Dupetit-Thouars，1793至1864），“金星号（La Vénus）”舰长（1836至1839）", "image": "page_070_img_01.jpg", "imageTitle": "图版 25 · 阿贝尔-奥贝尔·迪佩蒂-图阿尔（Dupetit-Thouars，1793至1864），“金星号（La Vénus）”舰长（1836至1839）", "blocks": [["p", "迪佩蒂-图阿尔1793年8月3日生于索米尔。十一岁当见习水手，早年在大西洋（Atlantique）与北海多次任职中学会航海业务。1819至1820年有幸在“儒贝尔号”随著名水文专家博唐-博普雷赴阿尔及利亚海岸。"], ["p", "此后先后在海地、西班牙（Espagne）、巴西（Brésil）、阿尔及利亚任职，乘“格里丰号”参与阿尔及尔（Alger）登陆行动。1836年5月任舰长，受命指挥“维纳斯号”。"], ["h", "意外受命"], ["p", "维纳斯号1820年在洛里昂（Lorient）下水，五十门炮，长52米、宽13米，负责监护理鲸渔业并做科学与航海观测。路易-菲利普及其政府高度重视保护全球海域的法国利益，渴求政治与商业情报；科学成果亦引起政界与民众广泛关注。"], ["p", "护卫舰1836年12月29日离布雷斯特（Brest），赴堪察加执行支援与情报任务。1837年9月抵途中停靠三明治群岛保护当地传教士，锚泊彼得罗巴甫洛夫斯克，一位老人还记得拉佩鲁兹（La Pérouse）过此。随后在墨西哥（Mexique）、秘鲁（Pérou）、智利（Chili）外海支援捕鲸船。"], ["p", "舰长对商贸与渔业保护任务有很大裁量权。此次却出人意表：在瓦尔帕莱索停泊时，维纳斯号受命赴塔希提（Tahiti），遏制英国牧师兼领事、难缠的普里查德的不良图谋，遂再渡太平洋（Pacifique）。"], ["h", "驶向塔希提"], ["p", "维纳斯号先访加拉帕戈斯，再到马克萨斯——近四十年无法国人过此——送上两名传教士，国王承诺予以保护。1838年8月29日抵塔希提：法国传教士遭暴力对待，起因是英国牧师普里查德对波马雷王后施加政治压力。"], ["p", "抵帕皮提（Papeete）后，迪佩蒂-图阿尔直言：“万国公法对法国未获尊重，法兰西国王决心迅速求得补偿。”事态未迁延，王后当即决定：9月1日正午在王后驻地莫赖乌塔岛升起法国旗帜，鸣礼炮二十一响致敬。"], ["p", "9月5日缔结友好条约，恰值迪尔维尔（D'Urville）指挥的星盘号（L'Astrolabe）与热情号抵达帕皮提。"], ["h", "归国"], ["p", "迪佩蒂-图阿尔取道新西兰（Nouvelle-Zélande）返程，再经波旁岛（Bourbon）、好望角、阿森松，1839年6月24日抵布雷斯特。考察成果极具价值，尤其是英美船员捕鲸业观测——法国在此领域远远落后。舰长因提供中肯的商业与政治情报备受赞许。"], ["p", "航行记1846年出版：共十一卷，七卷属科学研究，一卷动物学、一卷植物学、四卷物理学。晋升海军中将后，派驻太平洋瓦尔帕莱索。1842年占领马克萨斯群岛；9月波马雷王后签约，承认法国对社会群岛的保护权。"]], "plateBlocks": [["p", "据其宣言：“鉴于万国公法对法国未获尊重，法兰西国王决心迅速求得补偿。”"], ["p", "约定：9月1日正午，在王后驻地莫赖乌塔岛升起法国旗帜，鸣礼炮二十一响致敬。"], ["h", "航线与交涉"], ["p", "地图标注：圣保罗岛、蒙特雷、桑威奇、加拉加斯、利马、里约、复活节岛、瓦尔帕莱索、帕皮提（Papeete）。"], ["p", "曾驱逐天主教传教士的英国领事普里查德牧师只得低头。波马雷王后宣布：“我反对法国人是做错了。请息怒，原谅我所犯的过错。”"]]}, {"id": "exp-26", "chapterId": "c19", "chapterLabel": "19世纪", "chapterDesc": "极地、大河与远洋科学远征", "type": "spread", "num": 26, "badge": "26 / 44", "title": "让-巴蒂斯特·塞西耶", "fullTitle": "让-巴蒂斯特·塞西耶（Jean-Baptiste Cécille）", "subtitle": "Jean-Baptiste Cécille", "plateTitle": "让-巴蒂斯特·塞西耶（Jean-Baptiste Cécille，1787至1873），“英雄号（L’Héroïne）”舰长", "image": "page_072_img_01.jpg", "imageTitle": "图版 26 · 让-巴蒂斯特·塞西耶（Jean-Baptiste Cécille，1787至1873），“英雄号（L’Héroïne）”舰长", "blocks": [["h", "商船见习"], ["p", "让-巴蒂斯特·塞西耶是十九世纪人物，1787年生于鲁昂（Rouen），1873年卒于圣塞尔旺，经历非凡，正如他1835年完成的壮丽环球航行。他先在商船当见习水手，后入皇家海军当新兵。"], ["p", "十七岁授少尉，1810年在英军进攻马赛港内波梅格岛时以英勇出众。此后先后在波旁岛（Bourbon）、安的列斯（指挥“远征军号”）、巴西（Brésil）与阿根廷（Argentine）海军站任职。1835年升护卫舰舰长，指挥“英雄号（L'Héroïne）”。"], ["h", "三岬环球"], ["p", "拿破仑风暴之后，1815年法国处境惨淡：陆权已失，无军队；海权亦失，无海军。舰船状况糟糕，直到1824年才开始复苏。重整的首批成果见于1827年希腊独立战争，尤其1830年阿尔及尔（Alger）登陆。"], ["p", "海上国际角色的重振，促使海军部长们在1830至1845年间组织考察任务。塞西耶舰长1837年7月1日离布雷斯特（Brest），主任务是在南方海域援助捕鲸船，1839年7月25日返航，带回质量与数量俱佳的经济文献。"], ["p", "行程始于拉丁美洲，沿岸直至合恩角。他同时代表法国、捍卫商贸利益、救援捕鲸船；随后为寻觅猎场，辗转印度洋（Indien）与太平洋（Pacifique）。"], ["p", "自1790年起，法国捕鲸与猎海豹者与英美同行一道在新西兰（Nouvelle-Zélande）沿岸作业，与土著关系大体和平。但查塔姆群岛莫里奥里人袭击并杀害法国捕鲸船“让·巴尔号”船员，震惊舆论；塞西耶不得不施以严厉报复，以儆效尤。"], ["h", "英雄号轻巡航舰"], ["p", "亨利·达里厄斯海军上将在《英雄号轻巡航舰》一书中，汇编了这次三十四个月环球航行参与者的原始文献。书中记载英雄号援助三十五艘遇险船只，并测绘所访众多岛屿的地图与水文。"], ["p", "这艘一等轻巡航舰号称三十二门炮，是帆船加封闭炮甲板巡航舰概念的成功典范。1827年11月动工，1830年5月下水，1850年12月退役。尺寸：长50米、宽10米、最高桅高47米。为纪念塞西耶与其舰，他停靠三周并订正水文的波塞雄岛（克罗泽（Crozet）群岛）上一些地点于1960年更名：今有英雄角——岛最西端，与拉兹角酷似——及塞西耶山。"], ["h", "政治生涯晚年"], ["p", "1838年6月任舰长，赴远东作战，指挥印度洋与中国（Chine）海海军站。1844年晋海军中将，同年借《黄埔条约》在华取得商贸权益，并为天主教徒宗教活动争取保障。"], ["p", "后调参谋部，主持海军条令委员会。1848年当选下塞纳省议员，1849年任驻伦敦大使，1853年退役。1859年因在华与大洋洲传教事业有功，被教皇封为伯爵。"]], "plateBlocks": [["p", "任务：在南方海域援助捕鲸船。1837年7月1日自布雷斯特（Brest）启航，1839年7月25日返航布雷斯特。"], ["h", "航线与成果"], ["p", "地图标注：里约、好望角、阿姆斯特丹岛、圣保罗岛、乔治王岛、群岛湾、霍巴特、坎贝尔岛、帕皮提（Papeete）、爱德华王子岛、克罗泽（Crozet）、瓦尔帕莱索、马尔维纳斯。两年成果：援助三十五艘船；测绘所访岛屿的地图与水文。"], ["p", "记载：“这座岛是世间最奇特的岛屿之一，引人深思。”"]]}, {"id": "exp-27", "chapterId": "c19", "chapterLabel": "19世纪", "chapterDesc": "极地、大河与远洋科学远征", "type": "spread", "num": 27, "badge": "27 / 44", "title": "埃米尔·德·布雷（Émile de Bray）少尉", "fullTitle": "埃米尔·德·布雷（Émile de Bray）少尉", "subtitle": "", "plateTitle": "E.V. 埃米尔·德·布雷（Émile de Bray，1829至1879），寻觅“恐怖号”与“幽冥号”", "image": "page_074_img_01.jpg", "imageTitle": "图版 27 · E.V. 埃米尔·德·布雷（Émile de Bray，1829至1879），寻觅“恐怖号”与“幽冥号”", "blocks": [["p", "1852年4月16日至1854年9月28日服役英国皇家海军，他是唯一法国人，志愿登上“坚决号”——“北极分舰队”英舰之一，另有助援号与北极星号，由先锋号、无畏号两艘蒸汽船护航。"], ["p", "五船出海寻觅探险家约翰·富兰克林及其遇难同伴。"], ["p", "这位年轻少尉的表现获英国海军大臣关注：“在全球最偏远、最荒蛮之地，他捍卫了国家荣誉。凭毅力、果敢与完成苦役的耐心，他赢得全舰队的敬重与爱戴。”"], ["h", "寻觅“恐怖号”与“幽冥号”"], ["p", "富兰克林1845年率幽冥号、恐怖号自伦敦出发，舰员134人，结局惨烈：两船被冰挤压，无一人生还。英国人北上寻找的并非通往极地之路，而是由大西洋（Atlantique）通往太平洋（Pacifique）的著名西北航道——一条抵达中国（Chine）、日本（Japon）财富的捷径。1847年起富兰克林音讯全无，家属与英国当局深感不安。此后多年，数十艘船出海搜寻。"], ["h", "德·布雷之行"], ["p", "我们得以知晓他的经历，全凭其详尽扎实的航海日志，配有大量手绘版画与水彩。这份珍贵文献启发了友人儒勒·凡尔纳，1866年出版《哈特拉斯船长历险记》，副标题“英国人在北极”。"], ["p", "北极分舰队1852年4月16日至5月24日横渡大西洋，沿格陵兰（Groenland）西海岸前行，巨型冰山漂浮，寻觅踪迹与证言。6月26日坚决号被冰卡住，丢失六十英尺副龙骨，舰队其余船只安然脱困。"], ["p", "天气常寒，风浪云霭掩盖冰情危险；海流湍急，可迅速将船推上暗礁。终于在梅尔维尔湾天色转晴，船员定期登岸搜寻富兰克林踪迹并狩猎。"], ["h", "考察作业：善用雪橇"], ["p", "1852至1853年，坚决号与无畏号在迪利登岸，北纬75度、西经110度（标记A1-B1），11月4日至2月1日越冬，正值极夜。天气常寒，外出易冻伤，且船员衣物极不适用。开春后在梅尔维尔岛乘雪橇考察，每具雪橇配八人牵引所需装备，另装方帆助力。"], ["p", "德·布雷受命指挥一具雪橇，四十五天里平均日行十五英里，冒着冰面消融、溪流涌现的危险。其间坚决号继续搜寻，在迪利岛建补给站供遇险船只援救。第二次越冬（标记A2-B2）自1853年11月14日至1854年2月2日。1854年5月15日两船放弃搜寻。"], ["p", "1937年海军历史档案馆主任鲁什舰长记述：“德·布雷，‘北极’！这是海军学校同窗给他的绰号……真正的英雄，大抵是能含笑完成壮举之人。他们凤毛麟角，故我们应纪念其中一位。”"], ["p", "还须提及并纪念布雷的同伴贝洛少尉：同一时期他参加类似考察，不幸遇难，今有一海峡以他命名。"]], "plateBlocks": [["p", "1852年9月16日至1854年9月28日服役英国皇家海军，登上“坚决号”，为北极分舰队五艘舰船之一；余为援助号、先锋号、无畏号、北极星号。"], ["h", "北极勘察"], ["p", "在迪利登岸，堆石标、建避难所。勘察梅尔维尔岛，驶向布雷角。地图标注：梅尔维尔岛、迪利、布雷角、兰开斯特海峡、乌佩纳维克、贝洛博士、维多利亚、巴芬海。"], ["p", "航次：1852至1853年首次越冬，1853至1854年二次越冬后弃船，最终撤往北极星号；余皆以雪橇勘察。"], ["h", "任命寄语"], ["p", "“先生，我十分荣幸任命您为‘英雄号’雪橇队队长……我确信您将为所属的杰出队伍赢得最高荣誉。”"]]}, {"id": "exp-28", "chapterId": "c19", "chapterLabel": "19世纪", "chapterDesc": "极地、大河与远洋科学远征", "type": "spread", "num": 28, "badge": "28 / 44", "title": "德拉格莱（Doudart de Lagrée）与加尼耶（Francis Garnier）", "fullTitle": "德拉格莱（Doudart de Lagrée）与加尼耶（Francis Garnier）", "subtitle": "", "plateTitle": "杜达尔·德·拉格莱（Doudart de Lagrée）与弗朗西斯·加尼耶（Francis Garnier，1823至1868 /1839至1873）", "image": "page_076_img_01.jpg", "imageTitle": "图版 28 · 杜达尔·德·拉格莱（Doudart de Lagrée）与弗朗西斯·加尼耶（Francis Garnier，1823至1868 /1839至1873）", "blocks": [["h", "埃内斯特·德拉格莱"], ["p", "1823年生，1868年卒。1843年入综合理工学院，选择海军，乘“弗里德兰号”参与克里米亚战役与塞巴斯托波尔登陆。战后请求派赴交趾支那（Cochinchine），1863至1865年在柬埔寨一役表现出众。"], ["p", "因畏惧暹罗（Siam）与越南，柬埔寨国王诺罗敦决定置于法国保护之下。德拉格莱赢得其信任，为法国谈判，被交趾支那总督拉格朗迪埃尔海军上将任命为柬埔寨海军站站长。同时他向世人揭示吴哥遗迹并测绘地图；研究表明亟须抢救这座濒临毁损的建筑瑰宝。"], ["h", "湄公河（Mékong）考察队长"], ["p", "探寻交趾支那与中国（Chine）之间便利航道（尽可能水路）的任务，获沙瑟卢-洛巴部长批准。核心设想：能否利用湄公河与扬子江（Yang-Tsé）两大河？兼具政治、科学与外交性质的考察队，1866年6月5日乘27、32号炮舰离开西贡，由海军中尉弗朗西斯·加尼耶辅佐。上溯至距河口五百公里的孔与桔井险滩，发现无法逾越；9月抵巴色城，等候赴华护照与旱季回归。1867年3至4月上溯至琅勃拉邦（Luang-Prabang），继而改乘独木舟、最后沿河步行，酷热蚊虫交迫、疫病缠身，深入缅甸老挝（Laos）境内的景洪，距出发地逾两千五百公里。德拉格莱欲抵大理，但当地国王迫使考察队离省。考察队沿扬子江支流抵达疲惫不堪的东川。德拉格莱1868年3月12日病逝、心力交瘁。湄公河路线既已阻断，接任指挥的加尼耶决定护送德拉格莱灵柩前往上海。"], ["p", "葬礼上加尼耶致辞：“他战死在最令人仰慕的岗位——科学与文明的战场。湄公河考察，他胸怀如此宏大、完成如此圆满，将永记于他名下，结出光荣丰硕的果实。”此行至少让人明"], ["p", "白，通往中国真正的航道是红河。"], ["h", "弗朗西斯·加尼耶"], ["p", "1839年生于圣艾蒂安（Jean-Louis Étienne）。1855年入海军学校，多次赴中国与交趾支那任职，学会越南语。湄公河考察期间行程一万公里，记述堪称典范，为此获巴黎（Paris）与伦敦地理学会金质奖章。"], ["p", "1872年携家定居上海。1873年奉迪普雷海军上将之命赴东京（Tonkin）远征，为重开受争议的红河通商航道。他率约百人乘“德斯特雷（Estrees）号”，随“德克雷号”及巴尔尼少尉指挥的一艘炮舰，攻克河内城——七千余越南士兵与黑旗军据守于此。"], ["p", "不久谈判将成，对方突袭，包围加尼耶与巴尔尼所部，二人在纸桥附近阵亡，被斩首。"], ["p", "湄公河考察是一场悲剧，也是一次非凡的人类冒险。加尼耶以勇猛精力与典范勇气投身其中，践行崇高的责任理念。舆论深识此点，当时对他的敬意一如对萨沃尔南·德·布拉柴（Brazza）。"]], "plateBlocks": [["p", "考察行程一万公里，其中四千公里步行。"], ["h", "湄公河（Mékong）考察"], ["p", "险滩轰鸣，须登岸以人背行李。显而易见，湄公河可通航只是一场梦。"], ["p", "地图标注：新同厚、东川、大理、琅勃拉邦、暹罗（Siam）、巴色、吴哥、西贡。1868年3月18日拉格莱卒于东川。"], ["p", "首领去世后，加尼耶接管考察队，“赤足褴褛”抵达扬子江，运回珍贵灵柩。"], ["h", "随行分工"], ["p", "德拉波特中尉绘图；托雷尔博士采集植物；茹贝尔博士采集岩石；酋长们询问前路艰险，商贾则踌躇观望。"]]}, {"id": "exp-29", "chapterId": "c19", "chapterLabel": "19世纪", "chapterDesc": "极地、大河与远洋科学远征", "type": "spread", "num": 29, "badge": "29 / 44", "title": "摩纳哥（Monaco）亲王阿尔贝一世", "fullTitle": "摩纳哥（Monaco）亲王阿尔贝一世", "subtitle": "", "plateTitle": "摩纳哥（Monaco）亲王阿尔贝一世（Albert Ier，1848至1922），海洋学之父", "image": "page_078_img_01.jpg", "imageTitle": "图版 29 · 摩纳哥（Monaco）亲王阿尔贝一世（Albert Ier，1848至1922），海洋学之父", "blocks": [["h", "人称“海洋学亲王”"], ["p", "，他在摩纳哥创立博物馆，在巴黎（Paris）创立研究院。“我鄙弃奢侈——那是衰败之源；我培植科学——那是光明之源。”2002年逢其百年诞辰，两处场馆举办"], ["p", "精彩展览，回顾这位与法国渊源深厚的航海探险家的卓越海洋事业。"], ["h", "燕子号（1879至1889）"], ["p", "亲王1848年生，早年即热爱海洋，渴望学习航海技术。1885至1915年完成二十八次海洋考察，深海生命认知是他的研究主线。"], ["p", "亲王购得的第一艘船是线条华美的纵帆船“燕子号”，1885至1888年接连完成四次海洋考察。随船科学家班子——地理学家、植物学家、生物学家——水准上乘。任务是研制测量与采样设备，评估北大西洋（Atlantique）洋流。格里马尔迪家族箴言“神佑”饰于船尾。阿尔贝深切关注生物与环境的关系、重大自然现象对海洋运行的影响，以及生命循环。"], ["h", "爱丽丝公主号（1891至1897）"], ["p", "阿尔贝购置更大更快的纵帆船，即漂亮三桅船“爱丽丝公主号”，为世界上第二艘专为海洋考察设计的船只。船载三个实验室，摄影设备齐备，另带两艘捕鲸小艇猎取海洋哺乳动物。"], ["p", "该船在加那利（Canaries）、北大西洋与英吉利海峡（Manche）完成七次考察，测得最深记录5530米，在马德拉（Madère）西南；一处水深不足百米的海底高原以“爱丽丝公主号”命名，位于法亚尔西南。"], ["h", "爱丽丝公主二号（1897至1910）"], ["p", "机械化大势所趋，漂亮帆船被蒸汽游艇取代，更利于北极海域考察。1898至1910年开展十二次考察，在从未研究过的深度拖网捕捞，最深达六千米。斯瓦尔巴（Spitzberg）极端生存环境的探索，将他带入二十世纪初宏大的极地冒险。发现一种深海鱼类，命名为格里马尔迪深鱼。"], ["h", "燕子二号（1911至1915）"], ["p", "1912年阿尔贝亲王购置新蒸汽游艇，即燕子二号，建于土伦（Toulon）附近拉塞讷船厂。在挪威（Norvège）与亚速尔外海组织五次考察。墨西哥湾流研究、海洋气象应用、新型仪器发明皆为此次成果，生物学与医学亦受其益。"], ["h", "阿尔贝，创始人"], ["p", "摩纳哥海洋博物馆1899年奠基，1901年落成。观众首次既能欣赏热带动物——石斑鱼、鲨鱼、鹦鹉鱼、旗鱼、鲷鱼、金枪鱼——也能观赏较冷水域的鳐、海豚、康吉鳗、海马、乌贼、鲽鱼，乃至深海鱼类如鲶鱼或南极鱼。"], ["p", "阿尔贝一世在《一位航海家的生涯》中总结：“这项事业占据了我生命中最美好的年华，倾尽了我最好的自己。我为能给予它这些而欣慰。”1922年逝世，使命已毕。"]], "plateBlocks": [["p", "这位“海洋学亲王”毕生推动海洋科学：在摩纳哥创立海洋博物馆，在巴黎创立海洋研究院。"], ["h", "考察船队"], ["p", "燕子号（L'Hirondelle），1873至1889年；爱丽丝公主号，1891至1897年；绒鸭号，1906至1914年；爱丽丝公主二号，1897至1910年；燕子二号，1911至1915年。"], ["h", "亲王箴言"], ["p", "“我鄙弃奢侈——那是衰败之源；我培植科学——那是光明之源。"], ["p", "画面下方绘出各类深海鱼类、海马与海豚，象征他一生的海洋探索。”盾铭：神佑。"]]}, {"id": "exp-30", "chapterId": "c19", "chapterLabel": "19世纪", "chapterDesc": "极地、大河与远洋科学远征", "type": "spread", "num": 30, "badge": "30 / 44", "title": "埃内斯特·穆谢", "fullTitle": "埃内斯特·穆谢（Ernest Mouchez）", "subtitle": "Ernest Mouchez", "plateTitle": "C.V. 穆谢（C.V. Mouchez，1821至1892），水文地理学家，“维", "image": "page_081_img_01.jpg", "imageTitle": "图版 30 · C.V. 穆谢（C.V. Mouchez，1821至1892），水文地理学家，“维", "blocks": [["h", "不知疲倦的航海家"], ["p", "阿梅代·埃内斯特·巴特勒米·穆谢1821年生于马德里，其父法国人，任西班牙（Espagne）国王御用理发师。阿梅代托付给叔父在法国求学，1839年9月以见习生身份自海军学校毕业。航海不辍至1874年，出海二十余次，指挥近十艘船，很快迷上水文地理。不上海时，他应请调赴巴黎（Paris）海图库，完成制图工作。"], ["h", "制图与水文"], ["p", "穆谢在“命运号”完成首次任务，1840年参与封锁布宜诺斯艾利斯。随后辗转印度洋（Indien）、中国（Chine）海、加勒比海与纽芬兰滩涂。为快速精确测绘海岸轮廓，他研制便携式子午仪。"], ["p", "1850年乘“任性号”环球，访甘比尔、塔希提（Tahiti）、帕皮提（Papeete）、关岛、菲律宾（Philippines）、日本（Japon）、朝鲜、香港与新加坡，带回大量海岸与河流图志。另撰论文论述经度测定误差，并提出校正天文钟差变计算的方法。"], ["p", "1856年指挥巴西（Brésil）站蒸汽通讯舰“比松号”，考察拉普拉塔河、乌拉圭河、巴拉那河与巴拉圭河，上溯320公里。1861年先后指挥“登特雷卡斯托（D'Entrecasteaux）号”与“拉莫特-皮凯（La Motte-Picquet）号”，完整测绘巴西海岸与阿布罗略斯群岛。"], ["p", "1864年回国。1867年赴非洲海岸执行水文任务。1870年指挥炮舰分队，成功保卫塞纳河口与勒阿弗尔（Le Havre）港；战后完成阿尔及利亚海岸航海指南。"], ["h", "考察队长"], ["p", "1874年12月9日出现罕见天象：金星凌日。其价值在于测定当时尚不甚精确的日地距离。科学院在各地组织观测任务，选定圣保罗岛（Saint-Paul）——火山荒岛，面积七平方公里，地处澳大利亚（Australie）与非洲之间亚南极（Antarctique）印度洋，南纬38度。火山口塌陷被海水侵入，登陆极难。"], ["p", "考察队交由穆谢指挥，他提前两个月抵达，搭建营房、安置人员与仪器。关键日期临近，气压骤降，观测似乎已无可挽回：“我们千分之一的机会都没有”，穆写道。"], ["p", "戏剧性转折，12月9日天放晴，恰够日食观测。穆谢拍下一组精彩底片；其测量方法与观测精度广受认可，促成当选科学院院士。"], ["h", "航海家与学者"], ["p", "1875年任经度局成员，受命创建并主持一所天文学校，后成蒙苏里天文台。1876年任气象学会会长、地理学会副会长，1878年授海军少将，任巴黎天文台台长，继勒维耶之后。"], ["p", "1887年决定启动《照相星图》编制，涵盖数百万颗恒星。工程浩大，他组织国际会议，一百八十名观测者参与；借机更新天文台仪器，重组巴黎报时并推广至外省。1892年6月25日卒于埃松省维苏。"], ["p", "为表彰其航海才干，一艘水文测量船（1936至1967）以他命名；一座月球环形山亦冠以其名，以酬其天文生涯。"]], "plateBlocks": [["p", "纳斯号”赴圣保罗岛（Saint-Paul）考察队长1874年9月22日，天气恶劣，立基地；1875年1月4日启程返回法国。"], ["p", "“迪韦号”驶抵圣保罗岛；10月1日天气转晴，卸下器材、建日食观测12月9日天气奇迹般从七点到十二点转好，拍摄五百张日食照片，任务完成。"], ["h", "营地与观测设备"], ["p", "营地：11营地、12厨房与铁匠铺、13肉食储备。观测台：六英寸赤道仪、照相实验室、八英寸赤道仪、地平经纬仪、小型子午仪、纪念金字塔。"], ["p", "其余设施：护卫舰梅加拉号、三角测量点、博物学家小屋、验潮标尺。铭文：“眼前这片蛮荒景象，笔墨无法形容。”"]]}, {"id": "exp-31", "chapterId": "c19", "chapterLabel": "19世纪", "chapterDesc": "极地、大河与远洋科学远征", "type": "spread", "num": 31, "badge": "31 / 44", "title": "皮埃尔·萨沃尔南·德·布拉柴", "fullTitle": "皮埃尔·萨沃尔南·德·布拉柴（Brazza）", "subtitle": "Brazza", "plateTitle": "萨沃尔南·德·布拉柴（Brazza，1852至1905），法属刚果（Con go）开拓者", "image": "page_083_img_01.jpg", "imageTitle": "图版 31 · 萨沃尔南·德·布拉柴（Brazza，1852至1905），法属刚果（Con go）开拓者", "blocks": [["h", "预示命运的童年"], ["p", "1852年生于意大利名门，皮埃尔·德·布拉柴自幼嗜读冒险书籍与地图，追随父亲的探险足迹。报考海军学校，登停泊布雷斯特（Brest）港的军校舰“博尔达（Borda）号”。"], ["p", "二十三岁入籍法国后，萨沃尔南将航海生涯转向非洲探险。非洲典籍他已读遍：艾梅斯中尉1867年在奥果韦（Ogooué）河的记述，传奇的利文斯顿与斯坦利的著作。1870年战败后，年轻法国军官更渴望行动；布拉柴将在丛林与草原上展现领袖与外交才干。"], ["p", "须知1840年代初，加蓬河口已部分殖民，内陆却完全未知。唯一可通行约八百公里的水道是奥果韦河。萨沃尔南在行程前半段先动用一艘小型内河炮舰“马拉布号”。"], ["p", "继而英安加国王提供百名桨手与九只独木舟，溯河穿越不可逾越的瀑布，对抗凶悍食人部落。布拉柴步步为营，近二十个月深入内陆七百公里。他不断赎买并解放奴隶，由此催生意义深远的利伯维尔与弗朗斯维尔，其公正善良的名声四处传扬。"], ["p", "探险约三年后，他结束首次艰难任务。成果初看不显赫，但国家地理学会对其新地图走线与讲演质量尤为满意。笼罩西非的神秘面纱终于揭开一角！"], ["h", "1880至1882年第二次非洲探险"], ["p", "这一回布拉柴路上有个强劲对手：鼎鼎大名的斯坦利，受比利时国王利奥波德二世委任占据刚果（Congo）领土。他手段雄厚、推进直接、方法粗粝。萨沃尔南则重走奥果韦河推进轴线，依托首次考察建立的友好联系。"], ["p", "他悉心笼络几位得力军官，尤其是塞内加尔裔杰出首领马拉迈中士——成功的关键人物。"], ["p", "路程虽更长，此策奏效：巴特克国王马科科辖地辽阔，因布拉柴盛名选择信任这位法国人。"], ["p", "经布拉柴长期谈判，国王1880年9月10日决定将领地让予法国，斯坦利败北。布拉柴把新建法国站点交予马拉迈，自己自弗朗斯维尔继续向南向西探查，自奥果韦河源向海、抵洛安戈，在林中勘出近五百公里新路线。"], ["h", "第三次也是最后一次远征（1883至1885）"], ["p", "皮埃尔·萨沃尔南返法再受礼遇。他驳斥斯坦利、捍卫己方领土成果，议会批准法国与马科科国王的新条约。各部批准其方案，拨款支持第三次任务；此次配备充足，人才济济，有医生、科学家、教师、士兵与水手。"], ["p", "新设众多据点，巩固沿海与内陆殖民点。一片面积大于法国的新领土和平并入。首都布拉柴维尔（Brazzaville）1884年5月21日奠基，仪式隆重；布拉柴与其说是征服者，不如说是自由与尊严的使徒，接受马科科藩属效忠。1886至1897年任刚果总督，1905年9月卒于达喀尔（Dakar）。"]], "plateBlocks": [["p", "三次探险：1875至1878年、1880至1881年、1883至1885年。他乘蒸汽船抵达兰巴雷内，随后乘九只独木舟、一百二十名桨手溯奥果韦河而上。"], ["h", "河流与城镇"], ["p", "地图标注：奥果韦河、兰巴雷内、阿利马河、乌班吉河、刚果河、弗朗斯维尔、布拉柴维尔，近赤道。"], ["h", "义举与缔约"], ["p", "他赎买奴隶并予以释放，探查刚果河流域；把布拉柴维尔托付给马拉迈中士及两名当地随从，并与刚果的奥古阿尔主教合作。"], ["p", "他与巴特克人国王马科科缔约，法属刚果由此诞生。"]]}, {"id": "exp-32", "chapterId": "c19", "chapterLabel": "19世纪", "chapterDesc": "极地、大河与远洋科学远征", "type": "spread", "num": 32, "badge": "32 / 44", "title": "路易-费迪南·马夏尔", "fullTitle": "路易-费迪南·马夏尔（Louis-Ferdinand Marchand）", "subtitle": "Louis-Ferdinand Marchand", "plateTitle": "路易-费迪南·马夏尔（Louis-Ferdinand Marchand，1844至1885），护卫舰舰长", "image": "page_085_img_01.jpg", "imageTitle": "图版 32 · 路易-费迪南·马夏尔（Louis-Ferdinand Marchand，1844至1885），护卫舰舰长", "blocks": [["h", "首次国际极地年"], ["p", "十九世纪末，经麦哲伦（Magellan）海峡或合恩角（Cap Horn）连接大西洋（Atlantique）与太平洋（Pacifique）的航线已为人熟知，商船往来频繁。夹在其间的火地群岛却仍未探察、水文测绘稀少。"], ["p", "多国合力增进高纬科学认知的设想，促成1881年首次国际极地年。十一国参与，建站环绕两极；法国负责在合恩角一带设立基地。"], ["h", "周密筹备"], ["p", "海军国务秘书克卢埃海军中将筹备项目。海军提供人员与物资，科学院任命科学委员会负责考察计划。考察队由马夏尔护卫舰舰长指挥，乘“罗曼什号”——63米长、1700吨三桅帆船，船载150马力蒸汽机，便于在巴塔哥尼亚海峡航行。"], ["p", "为应对酷寒潮湿气候，舱房配备辅锅炉供暖设备与个人火炉，煤炭与食品储备舱扩容。罗曼什号另载预制房屋、科学仪器设备、全套藏书与一台手摇风琴供船员娱乐，船员另发保暖衣物与雨衣，最后配备一艘蒸汽小艇供远途探查。"], ["h", "考察计划"], ["p", "分两部分：罗曼什号探查火地群岛，同时在奥兰治湾霍斯特岛——距合恩角不到三十海里，当地最避风处之一——设陆地常驻站。除天文观测、气象记录、地磁测量等地物理数据外，还可观测罕见天象：金星凌日。"], ["p", "主要科学目标是据金星凌日计时测定日地距离。博物研究交由海军一级医生亚德，他带回当地最后雅甘人动人的记述。"], ["h", "马夏尔舰长七次航行"], ["p", "考察队1882年7月17日离瑟堡（Cherbourg），9月6日抵奥兰治湾。以此基地，罗曼什号接连七次穿行群岛海峡。马夏尔测绘沃拉斯顿、埃米特、格雷维、合恩、圣伊尔德丰索等岛，以及德雷克海峡的迭戈·拉米雷斯礁。"], ["p", "细致测绘默里、比格尔、巴莱内罗、布里克诺克、马格达莱纳海峡，并以考察队员与当时法国科学家之名命名新测绘地点。1883年9月停止陆地观测，返航法国；奥兰治湾一座石金字塔纪念此行。"], ["h", "卓著成果"], ["p", "马夏尔舰长负责出版考察成果，不幸未及见其问世。1884年他奉命赴新任务，指挥“尚普兰（Champlain）号”巡洋舰前往远东，只得将文稿撰写交予同事。在中国（Chine）北方芝罘（Tchi-fou）港染疫，1885年9月10日去世。"], ["p", "考察记1889年完稿。合恩角科学考察团的学术成果，无疑是火地群岛历来最重要的一次，还据此绘制出该地区首批精确地图。"]], "plateBlocks": [["p", "1882年9月6日至1883年8月20日，他率科学考察队在阿拉卡卢夫人与雅甘人中间活动。"], ["h", "火地岛航线"], ["p", "地图标注：麦哲伦（Magellan）海峡、比格尔海峡、勒迈尔海峡、霍斯特岛、合恩岛、蓬塔阿雷纳斯、乌斯怀亚、罗曼什冰川、橙色湾基地。"], ["p", "考察船“罗曼什号”在巴塔哥尼亚海峡完成七次探险航行。"], ["h", "记述"], ["p", "“在我们看来，他们是人类中最贫困无依的族群。”下图为比格尔海峡中的罗曼什冰川。"]]}, {"id": "exp-33", "chapterId": "c19", "chapterLabel": "19世纪", "chapterDesc": "极地、大河与远洋科学远征", "type": "spread", "num": 33, "badge": "33 / 44", "title": "阿尔弗雷德·迪耶（Alfred Dye）少尉", "fullTitle": "阿尔弗雷德·迪耶（Alfred Dye）少尉", "subtitle": "", "plateTitle": "E.V. 迪耶（Alfred Dye），马尔尚（Marchand）使团海军副官（1896至1899）", "image": "page_088_img_01.jpg", "imageTitle": "图版 33 · E.V. 迪耶（Alfred Dye），马尔尚（Marchand）使团海军副官（1896至1899）", "blocks": [["h", "政治与商业目标"], ["p", "早在1894年，殖民地部长德尔卡塞便主张向白尼罗河上游派遣考察队。"], ["h", "迪耶少尉指挥一艘可拆卸小型蒸汽船“费德尔布号”"], ["p", "，任马尔尚（Marchand）使团海军副官，使团仍以团长之名呼为“刚果（Congo）-尼罗河使团”。1896年目标是依托刚果河与尼罗河开辟东西轴线，从政治上抗衡英国人设想的非洲南北轴线——连接埃及与南非，自开罗至开普，塞西尔·罗兹梦寐以求；同时连通法语西非与印度洋（Indien）东岸诸国。"], ["p", "更具体地，马尔尚须遏制英埃在尼罗河上游盆地与加扎勒河省的图谋，占领法绍达——该地战略地位非凡，可在尼罗河筑坝。"], ["h", "马尔尚使团"], ["p", "让-巴蒂斯特·马尔尚为海军步兵军官，1896年6月22日受命指挥刚果-尼罗河考察队。政治局势紧张：十九世纪末英法在非洲殖民上相互对立。马尔尚须设法在埃及以南建立法国保护地，作为横贯非洲轴线的支撑。"], ["p", "使团配备简陋：仅十二人构成核心，须徒步兼水路跋涉六千余公里。困难巨大，尤以物资搬运为甚：费德尔布号拆解零件搬运，物资不下三千件、每件三十公斤。行程前段徒步，自1896年7月24日离洛安戈港，1897年1月10日抵布拉柴（Brazza）维尔（Brazzaville）。所幸途经村落陆续招募数百挑夫，一百五十名塞内加尔狙击兵分队护卫安全。"], ["h", "可航河段"], ["p", "此后刚果河及其支流乌班吉（Oubangui）河可通航一千五百公里，直达班加苏险滩，推进顺利。为通过这“不可逾越”的险滩，1897年7月24日船再度拆解，沿砍刀劈出的小路搬运。10月14日费德尔布号在苏什重新装配，穿越加扎勒河沼泽。马尔尚建立德赛堡据点，作为进入该地区的基地。穿越这片荒蛮沼泽需四个多月，靠狩猎为生，探查鲜为人知的地带；测绘地图，询问居民以了解这些疆土。"], ["h", "法绍达"], ["p", "1898年7月10日溯白尼罗河而上——鳄鱼密布——抵法绍达。马尔尚决定在废弃埃及据点废墟上筑堡，酷热难忍。法国使团离开洛安戈已逾两年。三个月后英国人戏剧性登场：两万余英埃大军压境。"], ["p", "9月19日与这支庞大兵力的首领会晤，客气而坚决：基钦纳将军要求法国分队撤离，借口奥斯曼宗主国宗主权。"], ["p", "这一事件发生在喀土穆以南六百公里，引发重大国际危机，两国群情激愤，对峙随时可能转为战争。英国皇家海军在比塞特外海演武施压。1899年1月法国决定放弃博弈，民族尊严深受创伤。"], ["p", "埃及再度受挫——此前雷赛布开凿的苏伊士运河已于1882年被英国夺走。使团至此结束，绕行非洲之角返抵吉布提（Djibouti），1899年5月16日到达。"]], "plateBlocks": [["p", "他指挥一艘小型蒸汽船。目标是开辟一条东西向的刚果（Congo）至尼罗河轴线，以抗衡英国的南北轴线。"], ["h", "行程与地名"], ["p", "1896年7月24日自洛安戈启程，经布拉柴维尔、刚果河、乌班吉河、韦莱河、白尼罗河，抵法绍达；使团携厚礼，受到埃塞俄比亚皇帝接见，1899年5月16日抵吉布提（Djibouti）。"], ["h", "险滩与冲突"], ["p", "面对无法逾越的险滩，迪耶于1897年7月拆解“费德尔布号”搬运，四个月后重新装配。使团于1898年7月12日占领法绍达。，拆成零件沿砍刀劈出的小路"], ["p", "1898年9月19日，基钦纳率大军抵达；法国政府最终下令撤离，一场行动以失败告终。图例：步行路线与蒸汽船航线。"]]}, {"id": "exp-34", "chapterId": "c19", "chapterLabel": "19世纪", "chapterDesc": "极地、大河与远洋科学远征", "type": "spread", "num": 34, "badge": "34 / 44", "title": "阿德里安·德·格拉尔什", "fullTitle": "阿德里安·德·格拉尔什（Adrien de Gerlache）", "subtitle": "Adrien de Gerlache", "plateTitle": "格拉尔什家族（de Gerlache）：阿德里安（Adrien，1866至1931）与加斯东（Gaston，1919至1970）", "image": "page_091_img_01.jpg", "imageTitle": "图版 34 · 格拉尔什家族（de Gerlache）：阿德里安（Adrien，1866至1931）与加斯东（Gaston，1919至1970）", "blocks": [["p", "1866年生于林堡省哈瑟尔特，出身比利时贵族世家。阿德里安·德·格拉尔什是极地精英圈子的杰出一员，完成人类首次南极（Antarctique）越冬。"], ["h", "漫长筹备"], ["p", "身为国家海军中尉，他1891年即构想探南极，1894年向比利时科学院与布鲁塞尔皇家学会提交方案。靠坚持与耐心，历时四年多才成事。所需八十万比利时法郎，仅筹得三十万，其中略过半来自政府与议会。"], ["p", "只得缩减规模。格拉尔什购置在格陵兰找到的捕鲸船“祖国号”，长30米、244吨。1896年更名“比利时号”，在挪威（Norvège）改装：加固船体、改建科学舱室、换装更强新机。"], ["p", "1897年7月比利时号装成三桅帆船，载越冬物资驶抵比利时，装备按南森建议试制。考察队本应10月南半球初春抵南极，夏末二月中旬前撤离；海神在最后的孤寂中不允，另作安排。"], ["p", "使团纯为科学目的，共十九人，含十一人海员与学者班子。成员年轻，格拉尔什三十一岁，副手勒孔特二十九岁。不少人久经冰海：三副阿蒙森、美国医生库克（James Cook）与五名挪威水手。"], ["h", "发现格拉尔什海峡"], ["p", "1897年8月6日比利时号在民众欢呼声中离安特卫普。经多次科学停靠，迟至1898年1月20日方抵南极水域。数日后发现格雷厄姆地与一列岛屿间的水道，后名格拉尔什海峡。"], ["p", "测绘多座岛屿：布拉班特、列日、安特卫普、根特、温克岛——温克以一名在风暴中失踪的挪威水手命名；各领域观测记录丰富。2月中旬应撤离，但条件尚佳，格拉尔什转向南，2月23日抵浮冰，3月2日被彻底困住。"], ["h", "首次南极越冬"], ["p", "比利时号无法脱身，只得组织越冬、随冰漂流。船改成“避难所”，食物充足，另补海豹、企鹅肉。最难熬的是五月入夜后的烦闷与极地贫血；班子军官丹科去世。"], ["p", "良方是工作：清点物资、整理标本、维护船只。1898年9月底冰始消融。岁末最后一天，见距船七百米处有水道，匆忙凿出一条渠；但气候转恶，直到1899年3月14日才脱险——被困十三月、漂流一千七百海里，二次越冬的险况堪堪避开。"], ["h", "奔赴新冒险"], ["p", "1899年11月5日比利时号抵安特卫普，掀起狂热欢呼；利奥波德二世为全体成员授勋——这是首次南极越冬考察。格拉尔什在《南极十五个月》一书中记述此行。"], ["p", "比利时号后售出，1903年由奥尔良公爵菲利普与格拉尔什购回；1905、1907、1909年三赴格陵兰与卡拉海。他还为沙尔科（Charcot）建造“法国人号”出谋划策，1903年随其南极考察直至布宜诺斯艾利斯；涉猎广博，另主持过波斯湾动物考察。"], ["p", "这位伟大航海家1934年卒于布鲁塞尔。火炬传予其子加斯东（1919至2006），后者在南极建起博杜安国王站（1957至1959），众多科学考察由此出发，发现了比利时山脉与法比奥拉女王山脉。"]], "plateBlocks": [["p", "阿德里安乘“比利时号”完成人类首次南极越冬（1897至1899）；加斯东继承父业，建立博杜安国王站（1957至1959）。"], ["h", "船只与基地"], ["p", "挪威破冰船“波尔哈文号”与“波尔西克尔号”寻找登陆地点；另有1949年格拉尔什号侦察舰、1986年比利时号水文测量船。自基地出发，乘雪地履带车开展科学考察。"], ["h", "地图与考察项目"], ["p", "地图标注：格拉尔什海峡、比利时号越冬地、威德尔海、南极、博杜安国王站、极圈。项目：考察队、地磁测量、冰上补给、探深与水深测量。"], ["p", "铭文：“我们是南极冰原上第一批越冬者！”"]]}, {"id": "exp-35", "chapterId": "c19", "chapterLabel": "19世纪", "chapterDesc": "极地、大河与远洋科学远征", "type": "spread", "num": 35, "badge": "35 / 44", "title": "埃米尔·乌尔斯特（Hourst）中尉", "fullTitle": "埃米尔·乌尔斯特（Hourst）中尉", "subtitle": "", "plateTitle": "埃米尔·乌尔斯特（Hourst，1864至1948），长江上游探险", "image": "page_093_img_01.jpg", "imageTitle": "图版 35 · 埃米尔·乌尔斯特（Hourst，1864至1948），长江上游探险", "blocks": [["h", "探险家禀赋"], ["p", "埃米尔1864年生，自幼酷爱探险。天生便可成发现家！他自以为理所当然，1880年十六岁考入海军学校，以此满足旅行渴望。初航赴尼日尔，后又遂愿，1900年调赴中国（Chine）。"], ["h", "坚毅干练的海军军官"], ["p", "乌尔斯特少尉获时任中国分舰队司令波蒂耶海军中将批准，上溯扬子江（Yang-Tsé）。在上海购得一艘专为上游建造的37米蒸汽船，命名“奥尔里号”，纪念约1860年在华指挥“名望号”登陆连建功的一位海军军官。"], ["p", "这是当地首艘法国炮舰：装六门37毫米炮，航速可达十一节。乌尔斯特谨慎配一艘附属小艇——15米长“塔江号”，可驶入蒸汽船吃水不达的支流。为顺利完成考察，他又明智聘请熟悉当地的英国远洋船长普兰特。"], ["h", "驶向扬子江上游"], ["p", "考察队1901年10月17日聚齐宜昌。停泊时法国蒸汽船旁是rival炮舰“金沙号”。一位领航员与几名熟悉险滩的中国水手登船，后来多有裨益。有些险滩须用钢索绞盘拖船上行，因水流强过蒸汽机功率！"], ["p", "推进因而较慢，景致却极美，尤在四川巫山峡。乌尔斯特系统开展水道探查：记录水流、浅滩、锚地。11月2日驶过最后一道险滩，在宜昌上游一百六十公里。"], ["p", "1901年11月底抵重庆（Tchong-King），属法国人首次。上游首捷，是在技术故障与种种意外频仍之下取得的。塔江号尤未达预期八节航速，常见由人或牲畜沿岸拖曳，或由帆船牵引；且稳定性欠佳，加装两侧浮箱补救。"], ["h", "水文、考察与维持秩序"], ["p", "1902年1月起，乌尔斯特在叙府一带测绘上游河道——尚无蒸汽船到访。塔江号上溯岷江与嘉陵江抵嘉定。7月奥尔里号赶来会合。"], ["p", "乌尔斯特堪称江河先驱，受命在重庆附近万县建立法国海军据点。这座堡垒式要塞，华人呼为“巴士底狱”，名字沿用下来。"], ["p", "8月得知成都（Tchentou）——以北约五百公里——发生屠杀基督徒事件。乌尔斯特乘木船北上，携马基斯中尉与三名士兵，护住教堂免遭义和团围攻，恢复城中秩序。"], ["p", "这一义举却不合法国政府高层心意——彼时反教政治氛围浓厚；乌尔斯特接到调任令，比预想提前！此后奥尔里号历任舰长更迭，1909年退役。"]], "plateBlocks": [["p", "1901年在上海，为探查长江上游，乌尔斯特中尉将一艘蒸汽船改装为炮舰（命名“奥尔里号”），另配附属小艇“塔江号”。"], ["h", "沿岸城镇"], ["p", "地图标注：成都（Tchentou）、嘉定、宜昌、南京、上海、叙府、重庆（Tchong-King），约东经103至115度、北纬30度。"], ["h", "行程与工事"], ["p", "1901年11月考察队抵达重庆；“塔江号”锅炉故障，被拖曳抵达。1902年3月在重庆着手建立基地；8月在成都组织保护传教使团，抵御义和团。"], ["p", "1902年完成重庆至嘉定河段的水文测量。"]]}, {"id": "exp-36", "chapterId": "c20", "chapterLabel": "20世纪及以后", "chapterDesc": "深海、长空与极限航海纪元", "type": "spread", "num": 36, "badge": "36 / 44", "title": "雷蒙·拉利耶·迪·巴蒂", "fullTitle": "雷蒙·拉利耶·迪·巴蒂（Raymond Rallier du Baty）", "subtitle": "Raymond Rallier du Baty", "plateTitle": "拉利耶·迪·巴蒂（Rallier du Baty，1881至1978），凯尔盖朗群岛考察", "image": "page_096_img_01.jpg", "imageTitle": "图版 36 · 拉利耶·迪·巴蒂（Rallier du Baty，1881至1978），凯尔盖朗群岛考察", "blocks": [["h", "沙尔科（Charcot）的影子"], ["p", "雷蒙·拉利耶·迪·巴蒂1881年生于洛里昂（Lorient）航海世家，很早就感受大海召唤：十八岁已绕过合恩角（Cap Horn）。在南特水文学校毕业后，于“布伦努斯号”战列舰服役，随后奔走申请以学员身份参加沙尔科舰长的南极（Antarctique）考察。"], ["p", "1903年登上“法国人号”，两年间探查格雷厄姆地周边。除水手职责外，雷蒙协助舰上学者开展科学工作。沙尔科感其贡献，把一座南极小岛命名为拉利耶·迪·巴蒂。雷蒙个人航行笔记1946年出版，题名《沙尔科的影子》，足见他一贯的谦逊。"], ["p", "“我要发现些什么”1905年返法后入大西洋（Atlantique）轮渡公司，取得远洋船长证书。雷蒙时年二十五岁，与兄长亨利共赴组织南方海域考察之梦。兄弟二人卖掉布列塔尼一处家产，在沙尔科帮助下获地理学会些许补助，购置一艘45吨、18米老旧鲱鱼船“圣心号”；修缮改装为双桅纵帆船，更名“沙尔科号”。"], ["p", "精心挑选四名水手组成船员，1907年9月启航，1908年3月抵凯尔盖朗（Kerguelen），驻留一年有余。群岛地处全球最荒蛮地带之一，即便夏季天气也极不稳定，狂风猛烈；晴后几分钟内雨、雹、雪接踵而至，冬季每三十六至四十八小时即有一次气旋。"], ["p", "考察队逐岛识别海湾、岬角、冰川、峡湾，辨清“错综复杂的海岸花边”，补全当时仍很简略的群岛海图。为果腹并筹措资金，他们用简陋工具猎海豹，就地熬制海豹油。"], ["p", "一年后雷蒙决定返航。亨利被坏血病摧垮，由一艘挪威捕鲸船送回。雷蒙1909年6月离开凯尔盖朗，7月抵墨尔本。海豹油刚够支付船员工资，“沙尔科号”不得不出售，以筹措返法旅费。"], ["h", "中断的航程"], ["p", "雷蒙再造一艘更坚固的船：“好奇号”为16.5米双桅纵帆船，装辅助发动机，便于沿岸测绘，无论洋流尤甚狂风如何。船员八人，兄长亨利患病无法随行。"], ["p", "1912年9月离瑟堡（Cherbourg），1913年10月再抵凯尔盖朗，环行群岛一周，绘制详细海图。考察因一战爆发中断，雷蒙决定返法保卫祖国；两名船员及兄长亨利在战争中阵亡。"], ["p", "雷蒙投身海军航空兵，成为水上飞机飞行员。战后加入海洋渔业科学技术局，为该局在大西洋与地中海（Méditerranée）执行多次任务。1978年5月7日卒于塔朗，葬于洛里昂附近的洛克米凯利克。"], ["h", "留下的地名"], ["p", "凯尔盖朗众多地名出自他手，以同时代伟人命名：霞飞、福煦、加利埃尼、巴斯德、克莱蒙梭。他感念赞助人：沙尔科、地理学会，乃至最微小者——以沙尔科岳母之名命名克莱里水道，她曾赠他一台测深仪。"], ["p", "他未忘同行伙伴：洛朗谢半岛、圣拉讷-格拉蒙岛，以及故乡布列塔尼，在群岛东南命名莫尔比昂湾。战争中投身航空，使他纪念法曼、拉瑟姆、布莱里奥等先辈，也纪念阵亡者，包括兄长亨利。"]], "plateBlocks": [["p", "首次探险1908至1909年，搭乘“沙尔科（Charcot）号”（原鲱鱼捕捞船）；第二次探险1913至1914年，乘双桅纵帆船“好奇号”。"], ["h", "群岛地名"], ["p", "地图标注：拉利耶迪·巴蒂半岛、好奇港、洛朗谢半岛、福煦岛、霞飞半岛、库尔贝半岛、法兰西港、圣女贞德半岛、加利埃尼半岛、库克（James Cook）冰川，约南纬49至50度、东经69至70度。"], ["h", "考察宗旨"], ["p", "“探测海底、考察水系、评估矿产资源、补全简略的地图资料。"], ["p", "记述：“在霏霏细雨中，它模样狰狞，透着一种阴森的丑陋……””"]]}, {"id": "exp-37", "chapterId": "c20", "chapterLabel": "20世纪及以后", "chapterDesc": "深海、长空与极限航海纪元", "type": "spread", "num": 37, "badge": "37 / 44", "title": "让-巴蒂斯特·沙尔科", "fullTitle": "让-巴蒂斯特·沙尔科（Charcot）", "subtitle": "Charcot", "plateTitle": "让-巴蒂斯特·沙尔科（Charcot，1867至1936），“极地绅士”", "image": "page_099_img_01.jpg", "imageTitle": "图版 37 · 让-巴蒂斯特·沙尔科（Charcot，1867至1936），“极地绅士”", "blocks": [["h", "极地医生与探险家"], ["p", "让-巴蒂斯特1867年7月15日生于塞纳河畔纳伊，父亲让-马丁·沙尔科是国际知名神经病理学家。家中并无航海人，难怪他被问及航海打算时，总是泰然答道：有何不可？"], ["p", "其非凡命运引他1891年从医以遂家人期望，1895年成法国橄榄球冠军，1902年进入海军军官序列，1923年获护卫舰舰长衔；更自1903年至1936年辞世，以极地探险家身份声名卓著。1926年入选科学院，超凡魅力为他赢得“极地绅士”绰号。"], ["p", "1936年10月12日在一场可怕气旋风暴中海上罹难，举国悲恸，国葬之情深切可见。"], ["p", "南极（Antarctique）考察（1903至1910）1903年沙尔科组建法国首个南极考察队。1904至1905年冬季，他乘专为建造的三桅纵帆船“法国人号”，在万德尔岛背风处越冬。科学成果卓著：海岸测绘、海图、观测、标本采集。"], ["p", "第二次考察新知同样丰厚：1909至1910年乘“为什么不号（Le Pourquoi-Pas）”三桅帆船，长46米，装发动机，设实验室与藏书室。船员三十五人、科学家五人；研究设备不断完善：拖网、采泥器、渔网、测深仪与温度计。"], ["p", "越冬于彼得曼岛。测绘亚历山大一世地，发现沙尔科地；绘制或订正两千公里海岸。"], ["h", "大战与战后"], ["p", "大战期间沙尔科应征为海军军医。1916年即请求回归海军军官序列参战。他设计并督造三艘猎潜伪装船，护卫法国海岸、抵御德国潜艇袭扰，在这些船上航行三年，挫败多次攻击。因勇敢与卓著功勋，先后获英国、法国战争十字勋章，并获陆军通令嘉奖。"], ["p", "1918至1925年，作为海军军官，沙尔科乘“为什么不号”再度在比斯开湾、英吉利海峡（Manche）、北大西洋（Atlantique）、地中海（Méditerranée）开展科学考察：借助自创机构的采样器，研究海底岩性与地质。"], ["h", "北极极地考察（1926至1936）"], ["p", "到护卫舰舰长年龄上限，沙尔科卸下舰长军帽，改任考察队长。此后工作转向北极：1926年踏勘格陵兰（Groenland）西海岸，记录植物、昆虫、化石。"], ["p", "1930年起投身国际极地年，参与目标制定、规划，并在丹麦人协助下建立斯科斯比湾站。"], ["p", "1934年在格陵兰安置保罗-埃米尔·维克托率领的民族志考察队，在昂马沙利克驻留一年，与爱斯基摩人混居。1935年返回接回维克托，继续测绘该地区。"], ["p", "1936年9月3日，为格陵兰维克托考察队运送物资返航途中，沙尔科的帆船停靠雷克雅未克修理锅炉。"], ["h", "惨剧"], ["p", "9月16日法国船员启程返回圣马洛（Saint-Malo），遭遇一场可怖风暴：船只被逾百节狂风掀上礁石，怒浪波谷逾十五米。尽管船上优秀海员奋力抗争，41名船员中仅一人生还，即舰上潜水员欧仁·戈尼代克，出身杜阿尔内兹。"], ["p", "“为什么不号”总计在南极完成一次、北极九次极地考察。"]], "plateBlocks": [["p", "“为什么不号”极地船1908至1936年服役，最终在冰岛风暴中沉没。1909至1910年完成一次南极考察，1920至1936年多次开展北极考察。"], ["h", "海域与地点"], ["p", "地图标注：布洛斯维尔地、扬马延、雷克雅未克、法罗群岛、罗卡尔（Rockall），约北纬60至70度、西经10至30度；南极一侧标注合恩角（Cap Horn）、沙尔科。"], ["h", "考察与装备"], ["p", "1921年6月29日，在令航海者胆寒的花岗岩尖礁上采集罗卡尔岩标本。船上设气候、地理、海洋、地震、水文、民族、生物等学科研究，被誉为海上协作营地；另有迪翁-布通机动雪橇。画面绘北极熊、海象、企鹅与海雀。"]]}, {"id": "exp-38", "chapterId": "c20", "chapterLabel": "20世纪及以后", "chapterDesc": "深海、长空与极限航海纪元", "type": "spread", "num": 38, "badge": "38 / 44", "title": "维克多·谢阁兰", "fullTitle": "维克多·谢阁兰（Victor Segalen）", "subtitle": "Victor Segalen", "plateTitle": "维克多·谢阁兰（Victor Segalen，1878至1919），海军军医、作家、探险家", "image": "page_101_img_01.jpg", "imageTitle": "图版 38 · 维克多·谢阁兰（Victor Segalen，1878至1919），海军军医、作家、探险家", "blocks": [["h", "赴波利尼西亚途中的海军军医"], ["p", "维克多·谢阁兰1878年1月14日生于布雷斯特（Brest）。入布雷斯特海军医学院，两年后转波尔多（Bordeaux）海军卫生学校深造医学。二十四岁以《博物学家行医之观察》为题提交论文。"], ["p", "受命为“迪朗斯号（La Durance）”通讯舰军医，派驻塔希提（Tahiti），经纽约、旧金山抵达。他素慕高更，登岛时得知其离世。新天地的异域风情令他陶醉，某种自由取代了学业时期严苛的军纪：“在波利尼西亚两年，我喜难自眠。”"], ["p", "音乐、艺术、悠闲生活与写作欲令他着迷。他研究波利尼西亚旋律，同时走访所到岛屿，疗伤发药。他所施援助自然广受礼遇与感激，有时还按波利尼西亚最隆重的好客之道，获赠“荣誉卡瓦”。1904年在努美阿（Nouméa），他专注撰写处女作《忆往》，浸透波利尼西亚柔美乐感。"], ["h", "寻觅想象中的中国（1909至1910）"], ["p", "离开波利尼西亚后，途经吉布提（Djibouti）返法本土，在那里寻访兰波过此的见证人。1905年在布雷斯特结婚。1908年开始学习汉语，1909年通过译员学员考试，携家眷赴这个尚少人探索的国家，任期五年。"], ["p", "“我投身中国，如泳者跃入浑水。”谢阁兰与其说是医生，不如说是诗人与画家，为冒险"], ["p", "与思想建构所迷。他热衷研究中国帝王形象与“天”的神话。他记日记，记录十九岁法国人莫里斯·罗瓦的透露——罗瓦一口地道北京（Pékin）话，自诩在宫中关系深厚；这些笔记后来写成小说《勒内·莱斯》。"], ["p", "谢阁兰欲深入中国鲜为人知的腹地，与友人奥古斯特·德·瓦赞斯精心筹备赴西藏（Tibet）边缘四川（Sichuan）之行。首次考察行程六千公里，先骑马乘船自北京抵上海（Chang-Haï），横贯大帝国近半疆土。"], ["p", "这位主人公并非单纯探险家；他想把亲历的具体现实与心灵创造的想象现实相连。扬子江（Yang-Tsé）这条大河是“真正的水滑梯，与大海全无干系：这里的水更狡黠、更暴烈”。行程乘“白鹭号（L'Aigrette）”帆船。"], ["p", "此行让他发现并向西世界揭示碑刻的存在：汉代两千年前，这些石碑是便于下葬的构件，上刻评注当作悼词。保存于道旁，如今是立在基座上的刻石。1912年在北京，这位医生探险家写成《古今碑录》诗集，满纸方块字，是“自大地涌出的艺术”。"], ["h", "北京至河内第二次之行"], ["p", "1913年他赴巴黎（Paris），政府提议他主持官方考古科学考察团，自东北向西南走遍中国。此次他留意季风，避开渡汛水江河。"], ["p", "但谢阁兰也染上当时亚洲常见的陋习，吸食鸦片，由此启发一部诗集《颂歌》。1915年被遣返，他自请赴前线，但健康已不允其作战，1919年心力交瘁而逝。"]], "plateBlocks": [["p", "1903至1904年乘“迪朗斯号（La Durance）”侦察舰赴波利尼西亚，逐岛行医，切开脓肿、分发药物。他写道：珊瑚环礁上的海之歌，塔希提女子沿岸而歌；两年间喜难自眠。"], ["h", "两次中国（Chine）之行"], ["p", "1909至1910年首次考察，1914年再度出行。地图标注：北京（Pékin）、西安府、南京、汉口、上海（Chang-Haï）、重庆、扬子江、丽江府、云南府、河内，黄海、中国海，中华帝国。"], ["h", "江行与著述"], ["p", "1909年12月至1910年1月在长江上如沿水滑梯下行；江水比大海更湍急、更暴烈。1909年6月在鞑靼城中，最理想的坐骑是熟谙北京街巷的老马。"], ["p", "1912年写成诗集《古今碑录》，一种自大地涌出的艺术；他流连数小时描摹、凝视、触摸、碑刻摄影，“投身中国，如泳者跃入浑水”。"]]}, {"id": "exp-39", "chapterId": "c20", "chapterLabel": "20世纪及以后", "chapterDesc": "深海、长空与极限航海纪元", "type": "spread", "num": 39, "badge": "39 / 44", "title": "保罗·埃布拉尔（Paul Hébrard）与马克·贝尔纳（Marc Bernard）海军中尉", "fullTitle": "保罗·埃布拉尔（Paul Hébrard）与马克·贝尔纳（Marc Bernard）海军中尉", "subtitle": "", "plateTitle": "保罗·埃布拉尔（Paul Hébrard，1901至1980）与马克·贝尔纳（Marc Bernard，1899至1960），航空远征", "image": "page_104_img_01.jpg", "imageTitle": "图版 39 · 保罗·埃布拉尔（Paul Hébrard，1901至1980）与马克·贝尔纳（Marc Bernard，1899至1960），航空远征", "blocks": [["p", "这两位海军飞行员属于一类创新有为的航海者，特点是在水面之上施展才干。作为先驱，他们凭勇敢的闯劲与执着推动技术革新，值得为人所知。"], ["p", "大战后，航空邮政迎来空前契机！欧洲至南美航线的创设有两股热潮：航空技术各处持续进步，金融界又热切关注经济腾飞的国家，如阿根廷（Argentine）。"], ["h", "雄心实业家拉泰科埃尔（Latécoère）"], ["p", "在比斯卡罗斯（Biscarosse）潟湖，拉泰科埃尔刚建水上飞机基地，立志在国际赛事中扬名。首个希望寄托于拉泰科埃尔300型（Latécoère 300），研制交由经验丰富的博诺（Bonnot）轻巡洋舰舰长。1933年完成；贝拉至塞内加尔圣路易斯（Saint-Louis-du-Sénégal）直飞航程，以平均时速160公里、航程3900公里，创下世界距离纪录。"], ["h", "埃布拉尔中尉的世界纪录"], ["p", "1901年1月生，正值一个腾飞世纪之初，埃布拉尔中尉1918年4月入海军学校。先后任战斗机与飞艇飞行员，1934年自塞内加尔至纳塔尔（Natal）首次飞越南大西洋（Atlantique），轰动一时。"], ["p", "1935年驾驶“南天十字号（Croix-du-Sud）”拉泰科埃尔飞机——以导航星座命名——打破距离纪录。1936年梅尔莫兹（Mermoz）正是在该机驾驶舱中罹难。1940年6月，埃布拉尔驾四发法曼飞机（Farman）执行侦察与轰炸任务，表现出众；后成为城际航空公司创始人兼主管。"], ["h", "马克·贝尔纳中尉"], ["p", "1899年生于杜省蒙福孔（Montfaucon）。1916年入海军学校，很快立志飞行员生涯。1918年获水上飞机观测员执照，1919年飞机驾驶、1920年水上飞机驾驶执照，1923年即以飞行才干受瞩目。1926年贝尔纳与机械师吉博（Gibault）中尉完成贝拉潟湖至塔那那利佛（Tananarive）首航，沿漫长复杂的航线，斜穿非洲，飞越大河大湖。"], ["p", "此次远征在海军（54天）与空军（74天）之间展开良性竞赛。到1929年，同一目的地仅需八天！水上飞机无需“陆地”跑道，一片湖、一条河甚至一条溪便够着陆。"], ["p", "此行两架水上飞机：一架莱奥194型（Léo 194），初由贝尔纳与加拉驾驶；一架CAMS 37 GR型（CAMS 37 GR），由吉博与布戈驾驶；仅前者抵达目标，由贝尔纳与吉博驾驶。1926年10月12日出发，航程多湿，飞越丹吉尔（Tanger）、卡萨布兰卡（Casablanca）、拉斯帕尔马斯（Las Palmas）、埃蒂安港（Port-Étienne）、圣路易斯、卡耶（Kayes）、巴马科（Bamako）、塞古（Ségou）、廷巴克图（Tombouctou）、加奥、加亚（Gaya）、杰巴（Djebba）、洛科贾（Lokodja）、加鲁阿（Garoua）、阿尔尚博堡（Fort-Archambault）、班吉（Bangui）、利萨拉（Lissala）、斯坦利维尔（Stanleyville）、阿尔贝维尔（Albertville）、基图塔（Kitouta）、约翰斯顿堡（Fort-Johnston）、克利马内（Quilimane）、莫桑比克（Mozambique）、马任加（Majunga），12月4日抵塔那那利佛。"], ["p", "三个月往返航程两万八千公里，平均飞行时速一百公里。贝尔纳的勇气与执着，在整个海军航空生涯中为他赢得众多嘉奖；如1939年指挥E6探索中队与“牵牛星号（L'Altaïr）”水上飞机，获战争十字勋章。"], ["p", "吉博海军中校1928年6月18日在巴伦支海（Barents）失踪：他前去救援被困冰原的诺毕尔将军意大利飞艇。"]], "plateBlocks": [["p", "埃布拉尔先任副驾，后任拉泰科埃尔（Latécoère）300型“南天十字号”机长。1935年6月创瑟堡至济金绍尔至纳塔尔距离纪录；试飞结束后，水上飞机移交法国航空。"], ["h", "机型与失踪"], ["p", "1936至1937年驾驶拉泰302型“吉博（Gibault）号”（由拉泰300改型，供海军航空兵使用）。1936年12月6日，他与梅尔莫兹一同失踪。"], ["h", "法国至马达加斯加远征"], ["p", "1926年10月12日出发；CAMS 37 GR型（CAMS 37 GR）由吉博中尉驾驶，L.60 194型由贝尔纳中尉驾驶。航线经阿加迪尔、达喀尔、加奥、班吉、克利马内，沿“湿润”航线横穿非洲。"], ["p", "贝尔纳于1926年12月4日在塔那那利佛（Tananarive）水上降落；吉博因故障滞留洛科贾（Lokodja）。"]]}, {"id": "exp-40", "chapterId": "c20", "chapterLabel": "20世纪及以后", "chapterDesc": "深海、长空与极限航海纪元", "type": "spread", "num": 40, "badge": "40 / 44", "title": "维克多·普安（Victor Point）与“黄色远征队”（1931至1932）", "fullTitle": "维克多·普安（Victor Point）与“黄色远征队”（1931至1932）", "subtitle": "", "plateTitle": "维克多·普安（Victor Point）中尉与“黄色远征”（1931至1932）", "image": "page_107_img_01.jpg", "imageTitle": "图版 40 · 维克多·普安（Victor Point）中尉与“黄色远征”（1931至1932）", "blocks": [["h", "索邦一场演讲"], ["p", "1932年11月30日，名流云集索邦大礼堂，向雪铁龙中亚远征队即黄色远征队致敬。地理学会会长弗朗歇·德斯佩雷元帅授予其大金奖章，安德烈·雪铁龙致辞：“我满怀深情地追念已故队长乔治·马里·阿尔多，其求成意志战胜一切阻碍，勇气与有条不紊的坚韧是凯旋之关键。在此敬意中，我也想到中国（Chine）组年轻队长海军中尉普安，他对中国事务的经验与勇气不止一次挽救远征队命运；作为精英，他具备现代英雄的一切品质。”"], ["h", "毛遂自荐"], ["p", "在远征漫长筹备中，阿尔多收到陌生人维克多·普安的来信：参战，我愿以无私奉献投身大业，由此开启人生。”"], ["p", "“请录用我。年纪尚轻未能从这封信到索邦演讲之间，普安担起黄色远征队中国组之责，随后迎来一场荒诞而传奇的死亡。"], ["p", "海军军官普安中尉曾在中国1926年共产党动荡期间，在扬子江（Yang-Tsé）上游指挥炮艇两年。虽未满三十岁（生于1902年），却胜任在极棘手环境下担任远东远征队长与谈判人。阿尔多识人不谬。"], ["p", "最初计划打通丝绸之路，但政治外交阻碍重重，阿尔多遂选择翻越难以逾越的帕米尔山障。"], ["p", "编成两队：帕米尔组自贝鲁特乘轻型车辆出发，挑战世界屋脊；中国组自天津（Tien-Tsin）乘六辆较重车辆出发，尽可能深入中亚迎上；会合后一同折返北京（Pékin）。"], ["h", "纠纷与周旋"], ["p", "于是普安负责安排补给点，并与蒋介石元帅、护路协会（一种盗匪同伙联盟）及中国学术机构谈判过境；后者出自中央权力，要求在“中法”远征队中配备中国学者，实为“监军”。"], ["p", "当然，诸位都怀着极好的诚意。"], ["p", "1931年4月6日，中国组悄然离开天津。帕米尔组两天前自黎巴嫩（Liban）出发。队中还有一位海军代表佩克舰长，任副队长，在山地侦察中表现突出。"], ["p", "困难随即接踵：桥面塌陷，须搬石开路，在铁路下掘出通道，履带磨损失效，须由法国紧急火车运送备件更换，等等。"], ["h", "十足的金元帅"], ["p", "若非人为作梗，这些波折几乎算不得什么。多处露天补给站遭劫。战乱与盗匪猖獗，在哈密直接波及远征队。学术机构百般拖延，其代表直到最后关头才随队穿越戈壁（Gobi）沙漠。尤其是金元帅：这位新疆（Sin-Kiang）权势总督手段曲折，自7月19日起扣押中国组为人质。远征队将车辆搁置，供中国机修工使用，在乌鲁木齐边缘安设“抵抗营”。10月8日终于会合，直至11月29日才获准启程；狡诈的金指望严冬把他们逼入绝境。"], ["p", "但终究熬了过来。零下三十五度，车辆须整夜运转以防熄火；机修工手上皮肤粘在铁皮上。"], ["p", "在宁夏（Ning-Shia），一辆车坠入冰河，费时十三小时拖出，发动机拆解、烘干、重装，随即立刻再上路。"], ["p", "1932年2月12日，远征队抵达北京法国公使馆前。里程表计一万二千一百一十五公里。"]], "plateBlocks": [["p", "这是安德烈·雪铁龙策划的宣传活动，在一个动荡失序的国度里展开的艰险之旅。普安任中国（Chine）车队队长，1931年4月6日出发，1932年2月12日返回。"], ["h", "路线与局势"], ["p", "地图标注：乌鲁木齐、哈密、新疆、安西、凉州、戈壁（Gobi）、蒙古、宁夏（Ning-Shia）、北京（Pékin）、天津（Tien-Tsin），约北纬40度、东经90至110度。车队与自贝鲁特前来的哈尔特车队会合。"], ["h", "险境"], ["p", "1931年10至11月，被觊觎履带车的军阀扣为人质；刚到沙漠边缘，敌对气氛便消散，缓和只是短暂的幻象。"], ["p", "在峡谷乱石间周旋，身边有汉人、叛军、土匪与劫匪；折返时气温零下三十度，还要提防冰封河面暗藏的凶险。"]]}, {"id": "exp-41", "chapterId": "c20", "chapterLabel": "20世纪及以后", "chapterDesc": "深海、长空与极限航海纪元", "type": "spread", "num": 41, "badge": "41 / 44", "title": "勒普里厄（Yves Le Prieur）与“水友三人”", "fullTitle": "勒普里厄（Yves Le Prieur）与“水友三人”", "subtitle": "", "plateTitle": "勒·普里厄（Yves Le Prieur）与“水友三人”", "image": "page_110_img_01.jpg", "imageTitle": "图版 41 · 勒·普里厄（Yves Le Prieur）与“水友三人”", "blocks": [["h", "勒普里厄指挥官"], ["p", "伊夫·勒普里厄1885年3月28日生于洛里昂（Lorient），航海之子。1902年入海军学校。聪慧好奇，万事皆令他着迷。派驻东京期间，学日语与柔道，1910年造出第一架飞机。"], ["p", "1910至1918年间，他在参谋部热衷两项军事意义重大的发明：指挥舰上炮塔的射击联动仪，以及1915年攻击德国观测气球的燃烧火箭——机载火箭之祖。战后他申请停薪休假，创办发明公司“现代精密”。两项新发明使他成名：助航偏流仪，以及以霍奇基斯-勒普里厄命名获专利的高射炮。"], ["p", "他改良费尔内潜水服，靠压缩气瓶实现自给，发明自携式潜水服。1933年设计出以绑带固定面部的橡胶面罩。随后造出第一支水下猎捕气枪，以及防水照相机与摄像机。"], ["p", "“水友三人”三位“水友”是雅克-伊夫·库斯托（Jacques-Yves Cousteau）、弗雷德里克·杜马斯（Frédéric Dumas）与菲利普·塔耶（Philippe Tailliez）；1937年塔耶带海军少尉库斯托入门潜水。三位友人热衷潜水，与加尼昂（Gagnan）工程师一同改良勒普里厄式自携潜水服。"], ["h", "菲利普·塔耶"], ["p", "塔耶极富人格魅力，座右铭是“必须满怀热忱地奉献！”他还说：“我属于一生都试图同时驾驭梦想与行动两匹马的人。”1905年生，1924年入海军学校。"], ["p", "潜水与游泳俱佳，参与世界潜水运动兴起之初的浪潮，并支持库斯托的开拓。退役后继续捍卫海洋环境，组建海军考古研究组（GRAN）。"], ["p", "“卡利普索号（La Calypso）”与库斯托的探险雅克-伊夫·库斯托1910年生，1930年入海军学校，服役至1949年，1980年代成为美国（États-Unis）最知名的法国人。1945年，他经海军参谋长批准成立水下研究考察组。库斯托购得、改装并指挥“埃利·莫尼耶工程师号”，成为该组首艘附属船。"], ["p", "1950年换为“卡利普索号”——库斯托探险的象征，历经四十六年风浪、影像与考察。船首用螺栓固定一间观察舱，船中部有一座潜水井。1957年库斯托任摩纳哥（Monaco）海洋博物馆馆长，“卡利普索号”进坞改造升级，可投放“潜水碟”并开展深潜；如1959年首次为大西洋（Atlantique）中脊拍摄影像。库斯托是美国国家科学院少数外籍院士之一。"], ["p", "他广受欢迎，在该国创立库斯托协会，会员十万，致力保护与改善生活品质。1988年11月24日当选法兰西学术院院士。他以文学著作、尤以影视创作，积极推动科学普及。"], ["h", "菲利普·杜马斯"], ["p", "菲利普1913年生，1991年逝，任“卡利普索号”潜水长。著名水下猎手，绰号迪迪，参与创作或出演大量库斯托署名影片与报道。1955年是《寂静的世界》主创之一，片中他与石斑鱼共舞的镜头流传至今。"], ["p", "1945至1965年，是该组主要民间合作者；1949年达喀尔（Dakar）任务中，组织打捞雅克·皮卡德（Piccard）教授的FNRS II号深潜器。因水下考古领域活动闻名世界，曾任世界水下运动联合会考古委员会主席。"]], "plateBlocks": [["p", "：塔耶（Philippe Tailliez）、库斯托（Jacques-Yves Cousteau）、迪马斯（Frédéric Dumas）1933年，勒·普里厄发明自携式呼吸器与水下猎枪；德·科利厄发明脚蹼。1943年库斯托-加南式呼吸器改进完善；2000年装备已为海军潜水员所用。"], ["h", "母船与潜水器"], ["p", "1951年“卡里普索号”成为库斯托探险的象征，四十六年航程；设船首观测舱。1970年“卡亚纳号”潜水器投入使用。"], ["h", "机构与用途"], ["p", "1945年由“水肺潜伴”发展为水下研究小组（GERS）；1947年埃利·莫尼耶工程师隶属该组。另设高压减压舱。用途包括反水雷战与水下考古。"]]}, {"id": "exp-42", "chapterId": "c20", "chapterLabel": "20世纪及以后", "chapterDesc": "深海、长空与极限航海纪元", "type": "spread", "num": 42, "badge": "42 / 44", "title": "马克斯·杜盖", "fullTitle": "马克斯·杜盖（Max Douguet）", "subtitle": "Max Douguet", "plateTitle": "马克·杜盖（Max Douguet，1903至1989），南极三次考察", "image": "page_113_img_01.jpg", "imageTitle": "图版 42 · 马克·杜盖（Max Douguet，1903至1989），南极三次考察", "blocks": [["p", "1903年生于菲尼斯泰尔省，1956年晋海军少将，1960年任海军官方画师。1989年逝世。他是海军中一位可亲而独特的人物。"], ["h", "水手与艺术家"], ["p", "海军中校马克斯·杜盖时年四十五岁，指挥“沙尔科（Charcot）指挥官号（Le Commandant Charcot）”极地通讯舰完成三次激动人心的航行。1948年，法国极地考察队购得“兰斯·伍德号”布网船，看中其加固船首。在圣马洛（Saint-Malo）改装后更名“沙尔科指挥官号”。排水量约一千四百吨，长五十八米，配六十名军官与水兵。"], ["p", "安德烈-弗朗克·利奥塔的极地队伍自布雷斯特（Brest）启航赴阿德利地（Terre Adélie）：含九名科学家。三十条犬与两百吨物资提供后勤保障。"], ["h", "首航 1948至1949"], ["p", "1948年11月26日，“沙尔科指挥官号”在飘忽细雨中启航。2月5日离开塔斯马尼亚（Tasmanie）霍巴特（Hobart）。仅浮冰封住航路，1949年2月22日被迫折返，此时杜盖群岛的马丁港（Port-Martin）距此不足百公里。3月1日，决定转向罗斯海与巴莱尼群岛。只缺一位空中瞭望哨，以便在冰原中找出航道！为此此后随船搭载一架水上飞机——具体为“斯廷森·旅行者号（Stinson Voyager）”——便利考察。该机红色在极地坏天气中可见，1949年6月11日装机。"], ["h", "二航 1949至1950"], ["p", "1949年9月21日立秋，阳光灿烂，送别一艘簇新的极地通讯舰自布雷斯特出发！三个月后，在塔斯马尼亚已是夏天，“沙尔科指挥官号”再次解开霍巴特港的缆绳。"], ["p", "夏天！说得轻巧：咆哮四十度海域，七八级大浪、十二米涌浪、时速逾一百二十公里的大风迎接考察者。风速表卡在六十节。"], ["p", "这种天气在这些纬度属平常。“指挥官，发现冰情！”瞭望员在桅顶双人瞭望座里用喊话器喊道。破冰行进的操作由指挥官在瞭望座上下令：“右舵25，左满舵，停车，全速后退，全速前进……”这一回，阿德利地于1950年1月20日迎来法国水兵，距迪蒙·迪尔维尔（Dumont d'Urville）到访已一百一十年！船岸间以对讲机联络。气象军官沙巴瑟负责施放并追踪白色气象探测气球，自上层驾驶台用巨型经纬仪观测。"], ["p", "天空金黄浅淡，长云带火色，冰原展露出淡紫调的冰袍。海军中尉吕克-马里·贝勒——未来的海军画师，冰雪无疑最易孕育艺术天赋——以爽利笔触速写这艘极地通讯舰，它后来成为其可爱画册《不被理解的新女性》的主角，值得一读。"], ["h", "三航 1950至1951"], ["p", "马克斯·杜盖10月自布雷斯特、1951年1月自霍巴特再启航，穿越冰原，勘察内海海岸、默茨冰川、丹尼森角旧澳大利亚（Australie）基地，锚泊马丁港，由此开展三周水文测绘。最后勘察迪蒙·迪尔维尔曾标注的地质角。1951年2月20日抵霍巴特。"], ["p", "杜盖上校在战争最后数月的印度支那（Indochine）表现突出，先后任印度支那、努美阿（Nouméa）海军部队司令。转入民间后，任城际航空总裁。"], ["p", "1998年6月29日颁布法令，马丁港对面六岛群岛命名为马克斯·杜盖群岛：含海豹岛、企鹅岛、比泽礁石岛、幸存者岛、布列塔尼小岛与皇帝岛。"]], "plateBlocks": [["p", "在布雷斯特（Brest），九名科学家登船，携二百吨器材、一架水上飞机、三十条犬。"], ["p", "尔科（Charcot）号”极地侦察舰完成三次考察：1948至1949、1949至1950、1950至1951年。"], ["p", "“沙航线与冰区自布雷斯特至霍巴特（Hobart），穿越咆哮西风带，驶向阿德利地（Terre Adélie），穿过狂暴西风带后进入浮冰区；约东经141度、南纬60度。地图标注塔斯马尼亚、杜盖群岛、马丁港（Port-Martin）、南极。"], ["h", "险境与靠港"], ["p", "船上口令：右舵二十五……全速倒车！左舵全速前进！风速计爆表，风力超六十节。1950年1月20日，距迪蒙·迪尔维尔（Dumont d'Urville）时代一百一十年。"], ["p", "中途技术停靠，水上飞机起飞侦察；莱尔米湾停泊“新不解号”。"]]}, {"id": "exp-43", "chapterId": "c20", "chapterLabel": "20世纪及以后", "chapterDesc": "深海、长空与极限航海纪元", "type": "spread", "num": 43, "badge": "43 / 44", "title": "极限航海者", "fullTitle": "极限航海者", "subtitle": "", "plateTitle": "极限航海家", "image": "page_116_img_01.jpg", "imageTitle": "图版 43 · 极限航海家", "blocks": [["p", "一些品格把这些人物连在一起——全身心投入、不可动摇的意志、奉献与坚韧——使他们成为超凡之人，近似古典时代的英雄。"], ["h", "维吉妮·埃里奥（Virginie Hériot）"], ["p", "1904年，十四岁的她在“秃鹫号（Le Vautour）”上结识皮埃尔·洛蒂（Pierre Loti）：心意已定，她要做航海人。一段婚姻破裂后，她几乎常住纵帆船“飞翼号（L'Aile Élancée）”。赛事接连告捷，1928年摘得世界锦标赛冠军与奥运金牌，以辉煌方式让法国人爱上大海，高扬法国国旗荣誉。"], ["p", "1932年8月28日，这位“海之女”航行中因伤去世，如在战役中为胜利献出生命。1948年，她的灵柩由海军学校“巴斯克号”鱼雷艇在布雷斯特（Brest）外海沉葬，她是该校的赞助人。"], ["h", "阿兰·热尔博（Alain Gerbault）"], ["p", "1893年生，1914年投身航空，成为出色飞行员。战后一度难以定位，1921年买下老式竞赛帆船“火冠号（Fire-crest）”。1923年首次自直布罗陀横渡大西洋（Atlantique）抵纽约，又于1926至1929年独自完成首次帆船环球航行。壮举为他赢得世界声誉，与埃里奥同获荣誉勋章。"], ["p", "1932年定居博拉博拉岛，潜心研究波利尼西亚族群，保存其文化。1941年患疟疾去世，长眠于博拉博拉，与他深爱的波利尼西亚人为邻。"], ["h", "阿兰·邦巴尔（Alain Bombard）"], ["p", "滨海布洛涅的医生邦巴尔（1924至2005）值班时，迎来二十一名遇难渔民遗体。这一经历促使他研究沉船求生手段与心理生理抗力因素。他信念坚定且行动果决，转入活体实验。"], ["p", "与一名同伴在地中海（Méditerranée）试航后，他独自驾小艇“异端号（L'Hérétique）”挑战大西洋，无水无粮，只挂一面可怜小方帆。海上一百一十三天后，1952年12月23日抵巴巴多斯，精疲力竭却生还：这一前所未有的冒险延续至今，促成船只强制配备救生筏。"], ["h", "埃里克·塔巴利（Éric Tabarly）"], ["p", "1964年意外赢得单人横渡大西洋赛，1931年生的海军军官旋即成为全民偶像，戴高乐将军亲授荣誉勋章。他直至1998年6月13日海上遇难，跻身英雄之列。他心地仁厚，欣然延续埃里奥的志向。"], ["p", "作为战绩辉煌的全能航海人，其技术革新更新了远洋帆船赛，并催生显赫的“黑羽”系列帆船。他的教诲与榜样孕育出一大批船长，如今在七大洋高扬我们的旗帜，纪念他、传承他。"], ["p", "奥利维耶·德·凯尔索宗（Olivier de Kersauson）1964年应征入伍的二十岁水兵，在“黑羽号”上服役，由塔巴利调教；塔巴利赏识他堪比赫拉克勒斯的力量、投入与幽默，很快让他做了十年副手。他血脉里确有海水：一位先祖曾统率圣路易舰队，一位兄弟则真为海军上将。"], ["p", "他的战绩如蓝鲸般庞大：1988年单人环球纪录，两夺儒勒·凡尔纳杯，太平洋（Pacifique）专家，等等。甘愿为帆船赴死，而旁人只求以此为生；他将继续激荡热情，只要他还照看着自己那群波浪。"], ["p", "让-路易·艾蒂安（Jean-Louis Étienne）1986年率先徒步抵达北极，单人行程一千二百公里，1946年生，延续沙尔科（Charcot）与邦巴尔的人道主义与科学传统，同是医生兼活体研究者。这位“极地行者”多次参与科学考察，独往或组队，航行或漂流于“南极洲号（L'Antarctica）”——一艘他专为极地考察设计的纵帆船。"], ["p", "他以人文主义者自居，既关切青年教育，也关切地球未来。作为意志、坚韧与平衡的榜样，他邀我们在索求另一个太阳之前，先一同为这轮太阳欢欣。"]], "plateBlocks": [["p", "埃里克·塔巴利，杰罗尼莫号”“黑羽号”；奥利维耶·德·凯尔索宗（Olivier de Kersauson），“；维吉妮·埃里奥（Virginie Hériot），“飞翼号（L'Aile Élancée）”。"], ["h", "远洋与极地航行"], ["p", "阿兰·热尔博（Alain Gerbault），“火冠号（Fire-crest）”；让-路易·蒂安，“南极号”；阿兰·邦巴尔，“离经叛道号”。"], ["p", "画面中帆船、双体船与充气艇往来于热带棕榈海岛与南极冰山之间，企鹅、海豹相伴。"]]}, {"id": "exp-44", "chapterId": "c20", "chapterLabel": "20世纪及以后", "chapterDesc": "深海、长空与极限航海纪元", "type": "spread", "num": 44, "badge": "44 / 44", "title": "二十一世纪海洋探索", "fullTitle": "二十一世纪海洋探索", "subtitle": "", "plateTitle": "二十一世纪探险者，搭乘“为什么不号（Le Pourquoi-Pas）”", "image": "page_118_img_01.jpg", "imageTitle": "图版 44 · 二十一世纪探险者，搭乘“为什么不号（Le Pourquoi-Pas）”", "blocks": [["h", "法国的海洋需求"], ["p", "法国海域面积一千一百万平方公里，居世界第三，与三十个国家海疆相接。法国考察船队的技术水平与美日等一流船队并列。"], ["p", "海军的水道测量与海洋学需求，以及法国海洋研究院、海洋开发研究院代表的科学界，共同促成了相近专业船的定型。这种协同拉近了法国国防部与研究部，两部决定合作建造法国所需的两艘白船：“博唐-博普雷（Beautemps-Beaupré）号”与“为什么不号（Le Pourquoi-Pas）”。非军事任务的海军舰船涂装本为白色。众多合作关系连接法国研究机构、海洋开发研究院、气象局、西布列塔尼大学、海军学校，以及德、西等欧洲机构。"], ["h", "军船“博唐-博普雷号”"], ["p", "该船总体线型取自海洋开发研究院“塔拉萨号（La Thalassa）”，主要服务海军及其水文海洋服务局的战略需求。长八十米，宽十五米，2001年建于洛里昂（Lorient），2002年底服役。船名取自法国水道测量之父。"], ["p", "船上专门配备水道测量、海岸测量，尤其海底测量、测深与物理海洋学设备。海洋开发研究院出资5%，每年可使用该船十天。"], ["h", "民船“为什么不号”"], ["p", "船名显然是为纪念沙尔科（Charcot）指挥官。这艘民船自2005年7月起由热纳维尔公司运营，服务水文海洋局（每年150天）与海洋开发研究院（每年180天），作为“阿塔兰特号（L'Atalante）”与“马里翁·迪弗雷纳（Marion-Dufresne）号”的补充。长一百零七米，宽二十米，排水量六千六百吨，最大航速十四点五节。船宽使其低速时稳定性极佳，采用柴电推进，声学噪音低。建于圣纳泽尔船厂。"], ["p", "设计用于水道测量、地球科学及物理、化学、生物海洋学任务。可同时投放“鹦鹉螺号（Le Nautile）”小型潜艇或“维克多6000（Victor 6000）”机器人潜水器。载约四十名科学家，工作于六间洁净室，总面积逾一千平方米，配备十千兆比特网络。"], ["p", "制图用两套多波束测深仪，可测至六千米水深。多普勒流速仪可测一千米深洋流。沉积物测深仪探测海底浅层。"], ["h", "世界独一无二的深潜作业船"], ["p", "“为什么不号”实为救援船，载有美国“新救生服”装备，用于救援遇险潜艇人员。船尾平台可停放轻型直升机；另带水文测量艇，用于浅水区作业。设计为四十五天不靠港考察。"], ["p", "它是全球深潜考察装备最完善的船之一，故称NEP，深潜作业船。研究断层系统与热液喷口，有助于理解海洋生态系统，辅助预测海底地震等自然现象，并有望发现可用于医学的新分子与细菌。"]], "plateBlocks": [["p", "母船搭载成套深海探测装备，编号如下。"], ["h", "水下探测设备"], ["p", "一、载人潜水器（六千米）；二、多普勒流速仪；三、取芯钻；四、多波束测深吊舱；五、水文测量艇；六、磁力仪；七、侧扫声呐；八、维克托机器人（六千米）；九、潜水装具（三百米）。"], ["h", "海底生态"], ["p", "画面绘鹦鹉螺、安康鱼、鲨鱼、鳐鱼与珊瑚，呈现深海考察的环境。"]]}, {"id": "bibliography", "chapterId": "back", "chapterLabel": "附录与后记", "chapterDesc": "延伸书目与全书跋语", "type": "article", "badge": "附录", "title": "鸥出版社海洋书目摘录", "subtitle": "Bibliographie · Éditions du Gerfaut", "image": "", "blocks": [["p", "重读布干维尔（Bougainville）与博丹（Nicolas Baudin）《海军史篇章》：米歇尔·佩尔绍撰文，安德烈·朗贝尔绘水彩，横版30×25.5厘米，四十六幅原创水彩，九十六页。"], ["h", "十七至十八世纪"], ["p", "《征战水手》卷一：起源至十八世纪，保罗·沙克著，平装五百页。《征战水手：战争港口》，奥尔良公爵著，精装一百一十二页。"], ["h", "十八世纪"], ["p", "《征战水手》卷二：印度支那，保罗·沙克著，平装四百五十六页。《叙维尔骑士惊心动魄的环球航行，1769至1773》，阿兰·莫尔加著，平装二百八十八页。《海军用材》，让-马里·巴吕著，精装一百五十二页。"], ["h", "十九世纪"], ["p", "《罗斯·德·索尔塞·德·弗雷西内（Rose de Saulces de Freycinet）夫人日记：天王星号（L'Uranie）环球航行，1817至1820》，平装二百四十八页。《尼古拉·博丹：水手与探险家》，米丽埃尔·普鲁斯特·德·拉·吉罗尼埃著，平装二百五十六页。《贝壳号（La Coquille）环球航行，1822至1825》，阿兰·莫尔加著，精装一百六十页。"], ["h", "十九世纪（续）"], ["p", "《征战水手》卷二：十九世纪与印度支那，保罗·沙克著，平装四百五十六页。《征战水手》卷五：从战争到和平，保罗·沙克著，平装四百三十四页。《阿卡迪亚（Acadie）人的归来，1750至1850》，伊夫·布瓦耶-维达尔著，平装二百一十六页。"], ["p", "《法国在新西兰（Nouvelle-Zélande），1840至1846》，米丽埃尔·普鲁斯特·德·拉·吉罗尼埃著，平装三百零四页。《法国科学考察船百年》，贝尔纳（Marc Bernard）·埃斯蒂瓦尔海军少将著，精装一百六十页。"], ["h", "二十世纪"], ["p", "《法国科学考察船百年》，贝尔纳·埃斯蒂瓦尔著，精装一百六十页。《征战水手》卷五：从战争到和平，保罗·沙克著，平装四百三十四页。《非洲帝国天空，1911至1940》，维塔·费里著，平装二百八十页。"], ["p", "《深潜器历险记》，让·雅里著，平装三百零四页。《一位好奇水手的二百五十问二百五十答》，皮埃尔-伊夫·贝利著，平装三百二十八页。"], ["h", "版权"], ["p", "鸥出版社2007年版权所有；ISBN 978-2-35191-002-3；法定交存2007年4月；图文制作：里昂（Lyon） Pictoris 出版工作室；在欧共体印刷。"]], "plateBlocks": []}, {"id": "epilogue", "chapterId": "back", "chapterLabel": "附录与后记", "chapterDesc": "延伸书目与全书跋语", "type": "spread", "badge": "跋", "title": "跋", "subtitle": "Épilogue · 后记", "image": "page_120_img_01.jpg", "imageTitle": "《法国航海探险家》法文原版封底", "blocks": [["p", "自1500年起，五个世纪的探索中，法国航海家驰骋于大洋与深海、陆地与天空，在征服自身局限的同时拓展了世界的边界。"], ["p", "这些探险家是行动之人，坚韧的事迹便是明证。他们同时也是画家、学者、科学家、诗人、植物学家、医生与天文学家，求知欲永无餍足，好奇心堪称典范；他们常以苦难乃至生命为代价，而声名的号角却多半沉默无闻。"], ["p", "固然布干维尔（Bougainville）、沙尔科（Charcot）、库斯托（Jacques-Yves Cousteau）等人名留后世，另一些不幸者却已不公地淡出记忆。本书以四十四幅历史画卷重温他们，幽默与钦佩并存，力求不失史实。"]], "plateBlocks": [["p", "原著：Marins français explorateurs · Illustrations André Lambert · Textes Michel Perchoc · Éditions du Gerfaut, 2007。"]]}];
+const STORAGE_KEY = "marins_ebook_state_v1";
+
+// Build gallery list of all sections with images
+const GALLERY = [];
+SECTIONS.forEach((s, sIdx) => {
+  if (s.image) {
+    GALLERY.push({ src: s.image, title: s.imageTitle || s.title, sectionIndex: sIdx });
+  }
+  if (s.extraImage) {
+    GALLERY.push({ src: s.extraImage, title: s.extraImageTitle || s.title, sectionIndex: sIdx });
+  }
+});
+
+// State
+const defaultMobile = window.innerWidth < 768;
+let state = {
+  idx: 0,
+  fontSize: defaultMobile ? 16 : 16.5,
+  mode: defaultMobile ? "mobile" : "desktop",
+  theme: "ivory",
+  sidebarOpen: !defaultMobile,
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  if (saved) {
+    state = { ...state, ...saved };
+    if (state.idx < 0 || state.idx >= SECTIONS.length) state.idx = 0;
+    state.fontSize = Math.min(26, Math.max(13, Number(state.fontSize) || 16.5));
+  }
+} catch (e) {}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+// Inline formatting helper
+function esc(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatInline(text) {
+  let t = esc(text);
+  t = t.replace(/^(考察宗旨|航线与见闻|地图标注|路线标注|图中标注|画面说明|后世传说|原著信息)：/, '<span class="cap-label">$1：</span>');
+  t = t.replace(/（([A-Za-zÀ-ÿ0-9\s\-’'.,/&amp;]+)）/g, '<span class="fr-paren">（<em>$1</em>）</span>');
+  return t;
+}
+
+function renderBlocks(blocks, isCaption) {
+  if (!blocks || !blocks.length) return "";
+  return blocks.map(([kind, txt]) => {
+    if (kind === "h") return `<h3>${esc(txt)}</h3>`;
+    const noIndent = isCaption || /^(考察宗旨|航线与见闻|地图标注|路线标注|图中标注|画面说明|后世传说|原著信息)：/.test(txt);
+    return `<p class="${noIndent ? "no-indent" : ""}">${formatInline(txt)}</p>`;
+  }).join("");
+}
+
+// Build sidebar TOC grouped by chapters
+const chapters = [];
+const chapterMap = {};
+SECTIONS.forEach((s, i) => {
+  if (!chapterMap[s.chapterId]) {
+    const ch = { id: s.chapterId, label: s.chapterLabel, desc: s.chapterDesc, items: [] };
+    chapterMap[s.chapterId] = ch;
+    chapters.push(ch);
+  }
+  chapterMap[s.chapterId].items.push({ ...s, idx: i });
+});
+
+function renderTOC(filterText = "") {
+  const q = filterText.trim().toLowerCase();
+  const container = document.getElementById("tocScroll");
+  let html = "";
+  chapters.forEach(ch => {
+    const matched = q
+      ? ch.items.filter(it =>
+          (it.title || "").toLowerCase().includes(q) ||
+          (it.subtitle || "").toLowerCase().includes(q) ||
+          (it.chapterLabel || "").toLowerCase().includes(q) ||
+          (it.fullTitle || "").toLowerCase().includes(q)
+        )
+      : ch.items;
+    if (!matched.length) return;
+    html += `<div class="toc-chapter" data-ch="${ch.id}">
+      <div class="toc-chapter-head">
+        <span class="toc-chapter-title">${esc(ch.label)}</span>
+        <span class="toc-chapter-count">${matched.length} 篇</span>
+      </div>
+      <div class="toc-items">
+        ${matched.map(it => {
+          const badge = it.num ? String(it.num).padStart(2, "0") : it.badge;
+          return `<button class="toc-item ${it.idx === state.idx ? "active" : ""}" data-idx="${it.idx}">
+            <span class="toc-num">${esc(badge)}</span>
+            <span class="toc-label">${esc(it.title)}</span>
+          </button>`;
+        }).join("")}
+      </div>
+    </div>`;
+  });
+  container.innerHTML = html || `<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px;">未找到匹配篇章</div>`;
+
+  container.querySelectorAll(".toc-chapter-head").forEach(head => {
+    head.addEventListener("click", () => {
+      head.parentElement.classList.toggle("collapsed");
+    });
+  });
+  container.querySelectorAll(".toc-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+      goTo(Number(btn.dataset.idx));
+      if (state.mode === "mobile" || window.innerWidth < 900) {
+        state.sidebarOpen = false;
+        applyChrome();
+      }
+    });
+  });
+}
+
+function renderSection() {
+  const s = SECTIONS[state.idx];
+  const shell = document.getElementById("bookShell");
+
+  if (s.type === "cover") {
+    shell.innerHTML = `
+      <div class="cover-hero">
+        <div class="cover-kicker">Éditions du Gerfaut · 2007</div>
+        <h1>${esc(s.title)}</h1>
+        <div class="cover-fr">${esc(s.subtitle)}</div>
+        <div class="cover-img-wrap" data-lb-src="${esc(s.image)}">
+          <img src="${esc(s.image)}" alt="${esc(s.title)}">
+        </div>
+        <div class="cover-meta">${renderBlocks(s.blocks, true)}</div>
+        <button class="cover-cta" id="btnStartRead">开始阅读 →</button>
+      </div>
+    `;
+    document.getElementById("btnStartRead").addEventListener("click", () => goTo(1));
+  } else if (s.type === "map") {
+    shell.innerHTML = `
+      <div class="map-card">
+        <div class="entry-head">
+          <div class="meta-row">
+            <span class="badge">${esc(s.badge)}</span>
+            <span class="century-tag">${esc(s.chapterLabel)} · ${esc(s.chapterDesc)}</span>
+          </div>
+          <h2 class="entry-title">${esc(s.title)}</h2>
+          <div class="entry-sub">${esc(s.subtitle)}</div>
+        </div>
+        <div class="plate-frame" data-lb-src="${esc(s.image)}">
+          <img src="${esc(s.image)}" alt="${esc(s.title)}">
+          <span class="zoom-hint">🔍 点击全屏放大</span>
+        </div>
+        <div class="plate-caption">${renderBlocks(s.blocks, true)}</div>
+      </div>
+    `;
+  } else if (s.type === "article") {
+    shell.innerHTML = `
+      <article class="article-card">
+        <div class="entry-head">
+          <div class="meta-row">
+            <span class="badge">${esc(s.badge)}</span>
+            <span class="century-tag">${esc(s.chapterLabel)} · ${esc(s.chapterDesc)}</span>
+          </div>
+          <h2 class="entry-title">${esc(s.title)}</h2>
+          ${s.subtitle ? `<div class="entry-sub">${esc(s.subtitle)}</div>` : ""}
+        </div>
+        <div class="prose">${renderBlocks(s.blocks, false)}</div>
+      </article>
+    `;
+  } else {
+    // Two-page spread (Desktop) / Vertical plate+text (Mobile)
+    const extraImgHtml = s.extraImage
+      ? `<div class="plate-frame" style="margin-top:14px;" data-lb-src="${esc(s.extraImage)}">
+           <img src="${esc(s.extraImage)}" alt="${esc(s.extraImageTitle || "")}">
+           <span class="zoom-hint">🔍 全屏观看</span>
+         </div>`
+      : "";
+    shell.innerHTML = `
+      <div class="spread-card">
+        <div class="text-col">
+          <div class="entry-head">
+            <div class="meta-row">
+              <span class="badge">${esc(s.badge)}</span>
+              <span class="century-tag">${esc(s.chapterLabel)} · ${esc(s.chapterDesc)}</span>
+            </div>
+            <h2 class="entry-title">${esc(s.title)}</h2>
+            ${s.subtitle ? `<div class="entry-sub">${esc(s.subtitle)}</div>` : ""}
+          </div>
+          <div class="prose">${renderBlocks(s.blocks, false)}</div>
+        </div>
+        <div class="plate-col">
+          <div class="plate-frame" data-lb-src="${esc(s.image)}">
+            <img src="${esc(s.image)}" alt="${esc(s.imageTitle || s.title)}">
+            <span class="zoom-hint">🔍 点击全屏</span>
+          </div>
+          ${extraImgHtml}
+          ${s.plateBlocks && s.plateBlocks.length ? `<div class="plate-caption">${renderBlocks(s.plateBlocks, true)}</div>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  // Bind lightbox triggers
+  shell.querySelectorAll("[data-lb-src]").forEach(el => {
+    el.addEventListener("click", () => openLightboxBySrc(el.getAttribute("data-lb-src")));
+  });
+
+  // Update bottom nav & progress
+  document.getElementById("btnPrev").disabled = state.idx <= 0;
+  document.getElementById("btnNext").disabled = state.idx >= SECTIONS.length - 1;
+  document.getElementById("navStatus").textContent = `${s.chapterLabel} · ${s.title}（${state.idx + 1} / ${SECTIONS.length}）`;
+  document.getElementById("progressBar").style.width = `${((state.idx + 1) / SECTIONS.length) * 100}%`;
+
+  // Highlight TOC item
+  document.querySelectorAll(".toc-item").forEach(btn => {
+    const active = Number(btn.dataset.idx) === state.idx;
+    btn.classList.toggle("active", active);
+    if (active) {
+      btn.scrollIntoView({ block: "nearest" });
+    }
+  });
+}
+
+function goTo(newIdx) {
+  if (newIdx < 0 || newIdx >= SECTIONS.length) return;
+  state.idx = newIdx;
+  saveState();
+  renderSection();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function applyChrome() {
+  document.documentElement.style.setProperty("--read-size", state.fontSize + "px");
+  document.getElementById("fontSlider").value = state.fontSize;
+  document.getElementById("fontVal").textContent = Number(state.fontSize).toFixed(state.fontSize % 1 ? 1 : 0);
+
+  document.body.classList.toggle("mode-mobile", state.mode === "mobile");
+  document.getElementById("btnDesktop").classList.toggle("active", state.mode === "desktop");
+  document.getElementById("btnMobile").classList.toggle("active", state.mode === "mobile");
+
+  document.body.classList.toggle("sidebar-closed", !state.sidebarOpen);
+  const showBackdrop = state.sidebarOpen && (state.mode === "mobile" || window.innerWidth < 900);
+  document.getElementById("sidebarBackdrop").classList.toggle("open", showBackdrop);
+
+  document.body.dataset.theme = state.theme;
+  const themeBtn = document.getElementById("btnTheme");
+  const themeLabels = { ivory: "☀ <span class='lbl'>象牙</span>", sepia: "📜 <span class='lbl'>羊皮</span>", night: "🌙 <span class='lbl'>夜航</span>" };
+  themeBtn.innerHTML = themeLabels[state.theme] || themeLabels.ivory;
+}
+
+// Controls
+document.getElementById("btnSidebar").addEventListener("click", () => {
+  state.sidebarOpen = !state.sidebarOpen;
+  saveState();
+  applyChrome();
+});
+document.getElementById("sidebarBackdrop").addEventListener("click", () => {
+  state.sidebarOpen = false;
+  saveState();
+  applyChrome();
+});
+
+function setFontSize(val) {
+  state.fontSize = Math.min(26, Math.max(13, Math.round(val * 2) / 2));
+  saveState();
+  applyChrome();
+}
+document.getElementById("btnFontDec").addEventListener("click", () => setFontSize(state.fontSize - 1));
+document.getElementById("btnFontInc").addEventListener("click", () => setFontSize(state.fontSize + 1));
+document.getElementById("fontSlider").addEventListener("input", e => setFontSize(Number(e.target.value)));
+
+document.getElementById("btnDesktop").addEventListener("click", () => {
+  state.mode = "desktop";
+  if (window.innerWidth >= 900) state.sidebarOpen = true;
+  saveState();
+  applyChrome();
+});
+document.getElementById("btnMobile").addEventListener("click", () => {
+  state.mode = "mobile";
+  state.sidebarOpen = false;
+  saveState();
+  applyChrome();
+});
+
+document.getElementById("btnTheme").addEventListener("click", () => {
+  const order = ["ivory", "sepia", "night"];
+  state.theme = order[(order.indexOf(state.theme) + 1) % order.length];
+  saveState();
+  applyChrome();
+});
+
+document.getElementById("btnPrev").addEventListener("click", () => goTo(state.idx - 1));
+document.getElementById("btnNext").addEventListener("click", () => goTo(state.idx + 1));
+document.getElementById("tocSearch").addEventListener("input", e => renderTOC(e.target.value));
+
+// ================= FULLSCREEN LIGHTBOX LOGIC =================
+const lb = document.getElementById("lightbox");
+const lbImg = document.getElementById("lbImg");
+const lbViewport = document.getElementById("lbViewport");
+const lbTitle = document.getElementById("lbTitle");
+const lbZoomReset = document.getElementById("lbZoomReset");
+
+let lbIndex = 0;
+let zoom = 1, panX = 0, panY = 0;
+let dragging = false, dragStartX = 0, dragStartY = 0;
+
+function updateTransform() {
+  lbImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+  lbZoomReset.textContent = `${Math.round(zoom * 100)}%`;
+}
+
+function resetZoom() {
+  zoom = 1; panX = 0; panY = 0;
+  updateTransform();
+}
+
+function showLightboxItem(index) {
+  lbIndex = (index + GALLERY.length) % GALLERY.length;
+  const item = GALLERY[lbIndex];
+  lbImg.src = item.src;
+  lbImg.alt = item.title;
+  lbTitle.textContent = `${item.title}（${lbIndex + 1} / ${GALLERY.length}）`;
+  resetZoom();
+}
+
+function openLightboxBySrc(src) {
+  const found = GALLERY.findIndex(g => g.src === src);
+  showLightboxItem(found >= 0 ? found : 0);
+  lb.classList.add("open");
+  lb.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+
+function closeLightbox() {
+  lb.classList.remove("open");
+  lb.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+
+document.getElementById("lbClose").addEventListener("click", closeLightbox);
+document.getElementById("lbPrev").addEventListener("click", e => { e.stopPropagation(); showLightboxItem(lbIndex - 1); });
+document.getElementById("lbNext").addEventListener("click", e => { e.stopPropagation(); showLightboxItem(lbIndex + 1); });
+document.getElementById("lbZoomIn").addEventListener("click", () => { zoom = Math.min(5, zoom + 0.4); updateTransform(); });
+document.getElementById("lbZoomOut").addEventListener("click", () => { zoom = Math.max(0.6, zoom - 0.4); if (zoom <= 1) { panX = 0; panY = 0; } updateTransform(); });
+lbZoomReset.addEventListener("click", resetZoom);
+
+lbImg.addEventListener("dblclick", e => {
+  e.stopPropagation();
+  if (zoom > 1.05) resetZoom();
+  else { zoom = 2.2; updateTransform(); }
+});
+
+lbViewport.addEventListener("wheel", e => {
+  if (!lb.classList.contains("open")) return;
+  e.preventDefault();
+  const delta = e.deltaY < 0 ? 0.22 : -0.22;
+  zoom = Math.min(5, Math.max(0.6, zoom + delta));
+  if (zoom <= 1) { panX = 0; panY = 0; }
+  updateTransform();
+}, { passive: false });
+
+lbViewport.addEventListener("pointerdown", e => {
+  if (e.target.closest(".lb-arrow")) return;
+  if (zoom <= 1) return;
+  dragging = true;
+  dragStartX = e.clientX - panX;
+  dragStartY = e.clientY - panY;
+  lbViewport.classList.add("dragging");
+  lbViewport.setPointerCapture(e.pointerId);
+});
+lbViewport.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  panX = e.clientX - dragStartX;
+  panY = e.clientY - dragStartY;
+  updateTransform();
+});
+lbViewport.addEventListener("pointerup", () => {
+  dragging = false;
+  lbViewport.classList.remove("dragging");
+});
+lbViewport.addEventListener("click", e => {
+  if (e.target === lbViewport) closeLightbox();
+});
+
+// Keyboard shortcuts
+document.addEventListener("keydown", e => {
+  if (lb.classList.contains("open")) {
+    if (e.key === "Escape") closeLightbox();
+    else if (e.key === "ArrowLeft") showLightboxItem(lbIndex - 1);
+    else if (e.key === "ArrowRight") showLightboxItem(lbIndex + 1);
+    else if (e.key === "+" || e.key === "=") { zoom = Math.min(5, zoom + 0.35); updateTransform(); }
+    else if (e.key === "-") { zoom = Math.max(0.6, zoom - 0.35); updateTransform(); }
+    return;
+  }
+  if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+  if (e.key === "ArrowLeft") goTo(state.idx - 1);
+  else if (e.key === "ArrowRight") goTo(state.idx + 1);
+});
+
+// Init
+applyChrome();
+renderTOC();
+renderSection();
+</script>
+<!-- asset-manifest:start -->
+<div id="asset-manifest" hidden aria-hidden="true">
+<img src="page_001_img_01.jpg" alt="" loading="lazy">
+<img src="page_003_img_01.jpg" alt="" loading="lazy">
+<img src="page_004_img_01.jpg" alt="" loading="lazy">
+<img src="page_006_img_01.jpg" alt="" loading="lazy">
+<img src="page_008_img_01.jpg" alt="" loading="lazy">
+<img src="page_010_img_01.jpg" alt="" loading="lazy">
+<img src="page_013_img_01.jpg" alt="" loading="lazy">
+<img src="page_015_img_01.jpg" alt="" loading="lazy">
+<img src="page_017_img_01.jpg" alt="" loading="lazy">
+<img src="page_019_img_01.jpg" alt="" loading="lazy">
+<img src="page_021_img_01.jpg" alt="" loading="lazy">
+<img src="page_023_img_01.jpg" alt="" loading="lazy">
+<img src="page_025_img_01.jpg" alt="" loading="lazy">
+<img src="page_027_img_01.jpg" alt="" loading="lazy">
+<img src="page_029_img_01.jpg" alt="" loading="lazy">
+<img src="page_031_img_01.jpg" alt="" loading="lazy">
+<img src="page_033_img_01.jpg" alt="" loading="lazy">
+<img src="page_036_img_01.jpg" alt="" loading="lazy">
+<img src="page_039_img_01.jpg" alt="" loading="lazy">
+<img src="page_042_img_01.jpg" alt="" loading="lazy">
+<img src="page_045_img_01.jpg" alt="" loading="lazy">
+<img src="page_048_img_01.jpg" alt="" loading="lazy">
+<img src="page_050_img_01.jpg" alt="" loading="lazy">
+<img src="page_053_img_01.jpg" alt="" loading="lazy">
+<img src="page_056_img_01.jpg" alt="" loading="lazy">
+<img src="page_059_img_01.jpg" alt="" loading="lazy">
+<img src="page_061_img_01.jpg" alt="" loading="lazy">
+<img src="page_063_img_01.jpg" alt="" loading="lazy">
+<img src="page_065_img_01.jpg" alt="" loading="lazy">
+<img src="page_068_img_01.jpg" alt="" loading="lazy">
+<img src="page_070_img_01.jpg" alt="" loading="lazy">
+<img src="page_072_img_01.jpg" alt="" loading="lazy">
+<img src="page_074_img_01.jpg" alt="" loading="lazy">
+<img src="page_076_img_01.jpg" alt="" loading="lazy">
+<img src="page_078_img_01.jpg" alt="" loading="lazy">
+<img src="page_081_img_01.jpg" alt="" loading="lazy">
+<img src="page_083_img_01.jpg" alt="" loading="lazy">
+<img src="page_085_img_01.jpg" alt="" loading="lazy">
+<img src="page_088_img_01.jpg" alt="" loading="lazy">
+<img src="page_091_img_01.jpg" alt="" loading="lazy">
+<img src="page_093_img_01.jpg" alt="" loading="lazy">
+<img src="page_096_img_01.jpg" alt="" loading="lazy">
+<img src="page_099_img_01.jpg" alt="" loading="lazy">
+<img src="page_101_img_01.jpg" alt="" loading="lazy">
+<img src="page_104_img_01.jpg" alt="" loading="lazy">
+<img src="page_107_img_01.jpg" alt="" loading="lazy">
+<img src="page_110_img_01.jpg" alt="" loading="lazy">
+<img src="page_113_img_01.jpg" alt="" loading="lazy">
+<img src="page_116_img_01.jpg" alt="" loading="lazy">
+<img src="page_118_img_01.jpg" alt="" loading="lazy">
+<img src="page_120_img_01.jpg" alt="" loading="lazy">
+</div>
+<!-- asset-manifest:end -->
+</body>
+</html>
